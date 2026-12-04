@@ -1,0 +1,7 @@
+company-profile/node_modules/
+company-profile/dist/
+node_modules/
+dist/
+.DS_Store
+Thumbs.db
+*.log

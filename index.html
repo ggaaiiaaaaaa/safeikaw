@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafeIkaw - CDRRMO Incident Command & Resource Management</title>
+    <!-- Tailwind CSS (utility base) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Leaflet CSS & JS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body class="bg-slate-950 text-slate-100 flex flex-col h-screen overflow-hidden antialiased">
+
+    <!-- Top Command Header -->
+    <header class="bg-slate-900 border-b border-slate-800 px-4 py-2 flex items-center justify-between shrink-0 z-20">
+        <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded bg-red-700 flex items-center justify-center text-white font-extrabold text-sm tracking-wider">
+                CD
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 class="text-xs md:text-sm font-bold tracking-tight text-white uppercase">CDRRMO ZAMBOANGA &bull; DISASTER OPERATIONS CENTER</h1>
+                    <span class="text-[10px] bg-red-950 text-red-400 font-mono font-bold px-1.5 py-0.5 rounded border border-red-800">LIVE CAD (SQL)</span>
+                </div>
+                <p class="text-[11px] text-slate-400">SafeIkaw Unified Incident Telemetry & Rescue Dispatch System</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 text-xs">
+            <!-- Real-time Clock -->
+            <div class="hidden md:flex items-center gap-1.5 bg-slate-800 px-2.5 py-1 rounded border border-slate-700 font-mono text-slate-300">
+                <i class="fa-regular fa-clock text-slate-400"></i>
+                <span id="cad-clock">PST --:--:--</span>
+            </div>
+
+            <!-- SitRep Generator Button -->
+            <a href="sitrep.php" target="_blank" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2.5 py-1.5 rounded font-medium flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-file-pdf text-red-400"></i>
+                <span>Generate SitRep</span>
+            </a>
+
+            <!-- Switch to Citizen Mobile View -->
+            <a href="mobile.html" target="_blank" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2.5 py-1.5 rounded font-medium flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-mobile-screen"></i>
+                <span>Open Citizen Mobile</span>
+                <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-slate-400"></i>
+            </a>
+
+            <!-- Broadcast Public Advisory Button -->
+            <button onclick="openModal('broadcast-modal')" class="bg-red-700 hover:bg-red-800 text-white px-3 py-1.5 rounded font-bold flex items-center gap-1.5 transition cursor-pointer">
+                <i class="fa-solid fa-bullhorn"></i>
+                <span>Broadcast Alert</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Active Advisory Alert Banner -->
+    <div id="cad-active-banner" class="bg-red-950 border-b border-red-800 px-4 py-1.5 text-xs text-red-200 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2 overflow-hidden">
+            <span class="bg-red-700 text-white font-bold text-[10px] px-1.5 py-0.5 rounded shrink-0">ACTIVE ADVISORY</span>
+            <span id="banner-text" class="truncate font-medium">Loading active disaster advisories...</span>
+        </div>
+        <span id="banner-timestamp" class="text-[11px] font-mono text-red-300 shrink-0 ml-2">--:--</span>
+    </div>
+
+    <!-- Main Container: Sidebar + Workspace -->
+    <div class="flex-1 flex overflow-hidden">
+
+        <!-- ================= SIDEBAR NAVIGATION ================= -->
+        <aside class="w-60 bg-slate-900 border-r border-slate-800 flex flex-col shrink-0">
+            <div class="p-3 border-b border-slate-800/80 text-[10px] uppercase font-bold text-slate-400 tracking-wider">
+                Management Console
+            </div>
+            
+            <nav class="flex-1 p-2 space-y-1 text-xs overflow-y-auto">
+                <button onclick="switchView('dashboard')" class="sidebar-link active w-full flex items-center gap-3 px-3 py-2 rounded text-slate-300 hover:bg-slate-800 transition" data-view="dashboard">
+                    <i class="fa-solid fa-gauge-high w-4 text-center text-red-500"></i>
+                    <span>Command CAD Desk</span>
+                </button>
+                <button onclick="switchView('incidents')" class="sidebar-link w-full flex items-center gap-3 px-3 py-2 rounded text-slate-300 hover:bg-slate-800 transition" data-view="incidents">
+                    <i class="fa-solid fa-triangle-exclamation w-4 text-center text-amber-500"></i>
+                    <span>Incident Reports (CRUD)</span>
+                </button>
+                <button onclick="switchView('units')" class="sidebar-link w-full flex items-center gap-3 px-3 py-2 rounded text-slate-300 hover:bg-slate-800 transition" data-view="units">
+                    <i class="fa-solid fa-life-ring w-4 text-center text-emerald-500"></i>
+                    <span>Rescue Units (CRUD)</span>
+                </button>
+                <button onclick="switchView('evac')" class="sidebar-link w-full flex items-center gap-3 px-3 py-2 rounded text-slate-300 hover:bg-slate-800 transition" data-view="evac">
+                    <i class="fa-solid fa-person-shelter w-4 text-center text-blue-500"></i>
+                    <span>Evacuation Shelters</span>
+                </button>
+                <button onclick="switchView('advisories')" class="sidebar-link w-full flex items-center gap-3 px-3 py-2 rounded text-slate-300 hover:bg-slate-800 transition" data-view="advisories">
+                    <i class="fa-solid fa-bullhorn w-4 text-center text-purple-400"></i>
+                    <span>DRRM Advisories</span>
+                </button>
+                <button onclick="switchView('rivers')" class="sidebar-link w-full flex items-center gap-3 px-3 py-2 rounded text-slate-300 hover:bg-slate-800 transition" data-view="rivers">
+                    <i class="fa-solid fa-water w-4 text-center text-cyan-400"></i>
+                    <span>River Gauging Stations</span>
+                </button>
+            </nav>
+
+            <!-- Sidebar Footer Quick Stats -->
+            <div class="p-3 border-t border-slate-800 bg-slate-950/60 text-[11px] space-y-1.5">
+                <div class="flex justify-between text-slate-400">
+                    <span>Database:</span>
+                    <span class="text-emerald-400 font-bold">safeikaw_db (OK)</span>
+                </div>
+                <div class="flex justify-between text-slate-400">
+                    <span>Active Incidents:</span>
+                    <span id="sb-incident-count" class="font-bold text-white">0</span>
+                </div>
+                <div class="flex justify-between text-slate-400">
+                    <span>SAR Deployed:</span>
+                    <span id="sb-sar-count" class="font-bold text-blue-400">0</span>
+                </div>
+                <div class="pt-1 border-t border-slate-800/80">
+                    <a href="sitrep.php" target="_blank" class="block text-center py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded text-[10px] font-semibold transition">
+                        <i class="fa-solid fa-print mr-1 text-slate-400"></i>Official SitRep
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ================= WORKSPACE AREA ================= -->
+        <main class="flex-1 flex flex-col overflow-y-auto bg-slate-950">
+
+            <!-- VIEW 1: DASHBOARD (CAD DESK + MAP) -->
+            <section id="view-dashboard" class="content-view flex-1 flex flex-col">
+                <!-- Operational KPI Statistics Bar -->
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-2.5 p-3 bg-slate-900 border-b border-slate-800">
+                    <div class="bg-slate-950 border border-slate-800 p-2.5 rounded">
+                        <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Total Incidents</div>
+                        <div class="text-lg font-bold text-white mt-1 flex justify-between items-center">
+                            <span id="stat-total">0</span>
+                            <i class="fa-solid fa-clipboard-list text-slate-600 text-xs"></i>
+                        </div>
+                    </div>
+                    <div class="bg-slate-950 border border-red-900/60 p-2.5 rounded">
+                        <div class="text-[10px] font-bold text-red-400 uppercase tracking-wide">Critical SOS / Trapped</div>
+                        <div class="text-lg font-bold text-red-500 mt-1 flex justify-between items-center">
+                            <span id="stat-critical">0</span>
+                            <i class="fa-solid fa-triangle-exclamation text-red-600 text-xs"></i>
+                        </div>
+                    </div>
+                    <div class="bg-slate-950 border border-blue-900/60 p-2.5 rounded">
+                        <div class="text-[10px] font-bold text-blue-400 uppercase tracking-wide">Dispatched Teams</div>
+                        <div class="text-lg font-bold text-blue-400 mt-1 flex justify-between items-center">
+                            <span id="stat-dispatched">0</span>
+                            <i class="fa-solid fa-truck-fast text-blue-500 text-xs"></i>
+                        </div>
+                    </div>
+                    <div class="bg-slate-950 border border-emerald-900/60 p-2.5 rounded">
+                        <div class="text-[10px] font-bold text-emerald-400 uppercase tracking-wide">Available SAR Units</div>
+                        <div class="text-lg font-bold text-emerald-400 mt-1 flex justify-between items-center">
+                            <span id="stat-units">0 / 0</span>
+                            <i class="fa-solid fa-life-ring text-emerald-500 text-xs"></i>
+                        </div>
+                    </div>
+                    <div class="col-span-2 md:col-span-1 bg-slate-950 border border-slate-800 p-2.5 rounded">
+                        <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wide">Sheltered Evacuees</div>
+                        <div class="text-lg font-bold text-slate-200 mt-1 flex justify-between items-center">
+                            <span id="stat-evacuees">0</span>
+                            <i class="fa-solid fa-person-shelter text-slate-600 text-xs"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upper Operational Section: Tactical Map + SAR Fleet -->
+                <div class="p-3 grid grid-cols-1 xl:grid-cols-3 gap-3">
+                    
+                    <!-- Tactical Leaflet GIS Map -->
+                    <div class="xl:col-span-2 bg-slate-900 border border-slate-800 rounded overflow-hidden flex flex-col">
+                        <div class="px-3 py-2 bg-slate-800 border-b border-slate-800 flex items-center justify-between text-xs">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-map-location-dot text-red-500"></i>
+                                <span class="font-bold text-white uppercase tracking-wide">Tactical Incident & Asset Map (Zamboanga City)</span>
+                            </div>
+                            <div class="flex items-center gap-2.5 text-[10px] text-slate-300">
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-700 inline-block"></span>Critical SOS</span>
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-600 inline-block"></span>Hazard</span>
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-blue-700 inline-block"></span>Evacuation Hub</span>
+                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-700 inline-block"></span>SAR Team</span>
+                            </div>
+                        </div>
+                        <div id="cad-map" class="w-full h-[320px] lg:h-[350px] bg-slate-950"></div>
+                    </div>
+
+                    <!-- Rescue Unit Fleet & Response Teams Quick View -->
+                    <div class="bg-slate-900 border border-slate-800 rounded p-3 flex flex-col">
+                        <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-800 text-xs">
+                            <span class="font-bold text-white uppercase tracking-wide flex items-center gap-1.5">
+                                <i class="fa-solid fa-users text-emerald-400"></i>SAR Unit Readiness
+                            </span>
+                            <button onclick="switchView('units')" class="text-[11px] text-blue-400 hover:underline">Manage Units &rarr;</button>
+                        </div>
+                        <div id="units-list-container" class="space-y-2 flex-1 overflow-y-auto max-h-[310px]">
+                            <div class="text-xs text-slate-500 text-center py-4">Loading rescue assets...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lower Operational Section: Incident Queue & CAD Triage -->
+                <div class="px-3 pb-4 flex-1">
+                    <div class="bg-slate-900 border border-slate-800 rounded overflow-hidden flex flex-col">
+                        <div class="px-3 py-2 bg-slate-800 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-list-check text-blue-400"></i>
+                                <span class="font-bold text-xs text-white uppercase tracking-wide">Incident CAD Triage & Dispatch Queue</span>
+                            </div>
+
+                            <!-- Filter Controls -->
+                            <div class="flex items-center gap-1 bg-slate-950 p-1 rounded border border-slate-800 text-xs">
+                                <button class="filter-btn px-2.5 py-1 rounded bg-slate-800 text-white font-medium" data-filter="all">All</button>
+                                <button class="filter-btn px-2.5 py-1 rounded text-slate-400 hover:text-white" data-filter="unverified">Unverified</button>
+                                <button class="filter-btn px-2.5 py-1 rounded text-slate-400 hover:text-white" data-filter="verified">Verified</button>
+                                <button class="filter-btn px-2.5 py-1 rounded text-slate-400 hover:text-white" data-filter="dispatched">Dispatched</button>
+                                <button class="filter-btn px-2.5 py-1 rounded text-slate-400 hover:text-white" data-filter="resolved">Resolved</button>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="table-gov">
+                                <thead>
+                                    <tr>
+                                        <th>Incident ID</th>
+                                        <th>Category & Urgency</th>
+                                        <th>Title & Location</th>
+                                        <th>Reporter</th>
+                                        <th class="text-center">Stranded</th>
+                                        <th>Status</th>
+                                        <th class="text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="incidents-table-body">
+                                    <tr><td colspan="7" class="text-center py-6 text-slate-400">Loading incidents from SQL database...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- VIEW 2: INCIDENT MANAGEMENT (CRUD) -->
+            <section id="view-incidents" class="content-view hidden p-4 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 p-3 rounded border border-slate-800">
+                    <div>
+                        <h2 class="text-sm font-bold text-white uppercase tracking-wide">Incident Master Records (CRUD)</h2>
+                        <p class="text-xs text-slate-400">Create, view, modify, and delete reported incidents in the database.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input type="text" id="inc-search" placeholder="Search ID, title, or barangay..." onkeyup="handleIncidentSearch()" class="bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-blue-500">
+                        <button onclick="openCreateIncidentModal()" class="bg-blue-700 hover:bg-blue-600 text-white px-3 py-1.5 rounded text-xs font-bold flex items-center gap-1.5">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>New Incident</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="table-gov">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Headline</th>
+                                    <th>Category</th>
+                                    <th>Severity</th>
+                                    <th>Barangay / Address</th>
+                                    <th>Reporter</th>
+                                    <th>Status</th>
+                                    <th>Assigned Unit</th>
+                                    <th class="text-right">Manage</th>
+                                </tr>
+                            </thead>
+                            <tbody id="crud-incidents-table">
+                                <tr><td colspan="9" class="text-center py-6 text-slate-400">Loading incidents...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- VIEW 3: RESCUE UNITS MANAGEMENT (CRUD) -->
+            <section id="view-units" class="content-view hidden p-4 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 p-3 rounded border border-slate-800">
+                    <div>
+                        <h2 class="text-sm font-bold text-white uppercase tracking-wide">Search & Rescue Fleet Assets (CRUD)</h2>
+                        <p class="text-xs text-slate-400">Add, edit personnel/equipment assignments, and remove rescue teams.</p>
+                    </div>
+                    <button onclick="openUnitModal('create')" class="bg-emerald-700 hover:bg-emerald-600 text-white px-3 py-1.5 rounded text-xs font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Register Response Unit</span>
+                    </button>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="table-gov">
+                            <thead>
+                                <tr>
+                                    <th>Unit ID</th>
+                                    <th>Unit Name</th>
+                                    <th>Officer in Charge</th>
+                                    <th>Vehicle / Equipment</th>
+                                    <th>Current Sector</th>
+                                    <th>Status</th>
+                                    <th>Radio Contact</th>
+                                    <th class="text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="crud-units-table">
+                                <tr><td colspan="8" class="text-center py-6 text-slate-400">Loading units...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- VIEW 4: EVACUATION CENTERS MANAGEMENT (CRUD) -->
+            <section id="view-evac" class="content-view hidden p-4 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 p-3 rounded border border-slate-800">
+                    <div>
+                        <h2 class="text-sm font-bold text-white uppercase tracking-wide">Evacuation Shelters & Capacities (CRUD)</h2>
+                        <p class="text-xs text-slate-400">Manage designated evacuation centers and update live shelter headcounts.</p>
+                    </div>
+                    <button onclick="openEvacModal('create')" class="bg-blue-700 hover:bg-blue-600 text-white px-3 py-1.5 rounded text-xs font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Add Evacuation Shelter</span>
+                    </button>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="table-gov">
+                            <thead>
+                                <tr>
+                                    <th>Center ID</th>
+                                    <th>Facility Name</th>
+                                    <th>Barangay</th>
+                                    <th>Occupancy / Capacity</th>
+                                    <th>Status</th>
+                                    <th>On-site Facilities</th>
+                                    <th class="text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="crud-evac-table">
+                                <tr><td colspan="7" class="text-center py-6 text-slate-400">Loading evacuation centers...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- VIEW 5: DRRM ADVISORIES MANAGEMENT (CRUD) -->
+            <section id="view-advisories" class="content-view hidden p-4 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 p-3 rounded border border-slate-800">
+                    <div>
+                        <h2 class="text-sm font-bold text-white uppercase tracking-wide">DRRM Public Advisories (CRUD)</h2>
+                        <p class="text-xs text-slate-400">Manage official broadcast bulletins, update advisory warnings, or archive notices.</p>
+                    </div>
+                    <button onclick="openModal('broadcast-modal')" class="bg-red-700 hover:bg-red-600 text-white px-3 py-1.5 rounded text-xs font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-bullhorn"></i>
+                        <span>New Advisory</span>
+                    </button>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 rounded overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="table-gov">
+                            <thead>
+                                <tr>
+                                    <th>Advisory ID</th>
+                                    <th>Level</th>
+                                    <th>Advisory Title</th>
+                                    <th>Target Barangays</th>
+                                    <th>Message Details</th>
+                                    <th>Issued At</th>
+                                    <th>Active</th>
+                                    <th class="text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="crud-advisories-table">
+                                <tr><td colspan="8" class="text-center py-6 text-slate-400">Loading advisories...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- VIEW 6: RIVER GAUGING STATIONS -->
+            <section id="view-rivers" class="content-view hidden p-4 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900 p-3 rounded border border-slate-800">
+                    <div>
+                        <h2 class="text-sm font-bold text-white uppercase tracking-wide">River Basins & Water Level Telemetry</h2>
+                        <p class="text-xs text-slate-400">Live gauge stations along Tumaga River Basin, Manicahan, and Saaz River.</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3" id="rivers-card-grid">
+                    <div class="text-xs text-slate-500 py-6">Loading river telemetry...</div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ================= MODALS ================= -->
+
+    <!-- Modal 1: Dispatch SAR Unit -->
+    <div id="dispatch-modal" class="modal-overlay hidden p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded w-full max-w-md shadow-2xl overflow-hidden">
+            <div class="px-4 py-3 bg-slate-800 border-b border-slate-700 flex items-center justify-between text-xs">
+                <span class="font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-truck-fast text-blue-400"></i>Dispatch Search & Rescue Team
+                </span>
+                <button type="button" onclick="closeModal('dispatch-modal')" class="text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+            <div class="p-4 text-xs space-y-3">
+                <div id="dispatch-summary" class="p-2.5 bg-slate-950 rounded border border-slate-800 text-slate-300"></div>
+                <div>
+                    <label class="block font-semibold text-slate-300 mb-1">Select Available Response Unit</label>
+                    <select id="dispatch-select-unit" class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white"></select>
+                </div>
+                <div class="pt-2 flex justify-end gap-2 border-t border-slate-800">
+                    <button type="button" onclick="closeModal('dispatch-modal')" class="px-3 py-1.5 bg-slate-800 text-slate-300 rounded font-medium">Cancel</button>
+                    <button type="button" onclick="confirmDispatch()" class="px-4 py-1.5 bg-blue-700 hover:bg-blue-600 text-white rounded font-bold">Deploy Team</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 2: Broadcast / Create Advisory -->
+    <div id="broadcast-modal" class="modal-overlay hidden p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded w-full max-w-lg shadow-2xl overflow-hidden">
+            <div class="px-4 py-3 bg-slate-800 border-b border-slate-700 flex items-center justify-between text-xs">
+                <span class="font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-bullhorn text-red-500"></i>Broadcast Public DRRM Advisory
+                </span>
+                <button type="button" onclick="closeModal('broadcast-modal')" class="text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+            <form id="broadcast-form" class="p-4 text-xs space-y-3">
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="col-span-2">
+                        <label class="block font-semibold text-slate-300 mb-1">Advisory Title *</label>
+                        <input type="text" id="bc-title" required placeholder="e.g. Flash Flood Pre-emptive Evacuation" class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-300 mb-1">Warning Level</label>
+                        <select id="bc-level" class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white font-bold">
+                            <option value="RED">RED (Mandatory)</option>
+                            <option value="ORANGE">ORANGE (High Alert)</option>
+                            <option value="YELLOW">YELLOW (Advisory)</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-300 mb-1">Target Barangays (Hold Ctrl to select multiple)</label>
+                    <select id="bc-barangays" multiple class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white h-24"></select>
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-300 mb-1">Advisory Directives *</label>
+                    <textarea id="bc-message" rows="3" required placeholder="Provide clear safety instructions, road closures, and shelter locations..." class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white"></textarea>
+                </div>
+                <div class="pt-2 flex justify-end gap-2 border-t border-slate-800">
+                    <button type="button" onclick="closeModal('broadcast-modal')" class="px-3 py-1.5 bg-slate-800 text-slate-300 rounded font-medium">Cancel</button>
+                    <button type="submit" class="px-4 py-1.5 bg-red-700 hover:bg-red-600 text-white rounded font-bold">Issue Advisory</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 3: Create / Edit Incident Modal -->
+    <div id="incident-form-modal" class="modal-overlay hidden p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded w-full max-w-lg shadow-2xl overflow-hidden">
+            <div class="px-4 py-3 bg-slate-800 border-b border-slate-700 flex items-center justify-between text-xs">
+                <span id="inc-modal-title" class="font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-pen-to-square text-amber-500"></i>Manage Incident Record
+                </span>
+                <button type="button" onclick="closeModal('incident-form-modal')" class="text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+            <form id="incident-crud-form" class="p-4 text-xs space-y-3">
+                <input type="hidden" id="crud-inc-id">
+                <input type="hidden" id="crud-inc-mode" value="create">
+
+                <div>
+                    <label class="block font-semibold text-slate-300 mb-1">Title / Headline *</label>
+                    <input type="text" id="crud-inc-title" required class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block font-semibold text-slate-300 mb-1">Category</label>
+                        <input type="text" id="crud-inc-category" required placeholder="e.g. Flash Flood, Trapped Persons" class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-300 mb-1">Severity</label>
+                        <select id="crud-inc-severity" class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white">
+                            <option value="Critical">Critical</option>
+                            <option value="High" selected>High</option>
+                            <option value="Medium">Medium</option>
+                            <option value="Low">Low</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block font-semibold text-slate-300 mb-1">Barangay</label>
+                        <select id="crud-inc-barangay" class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white"></select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-300 mb-1">Street / Landmark *</label>
+                        <input type="text" id="crud-inc-address" required class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block font-semibold text-slate-300 mb-1">Status</label>
+                        <select id="crud-inc-status" class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white">
+                            <option value="Unverified">Unverified</option>
+                            <option value="Verified">Verified</option>
+                            <option value="Dispatched">Dispatched</option>
+                            <option value="Resolved">Resolved</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-300 mb-1">Stranded Count</label>
+                        <input type="number" id="crud-inc-stranded" min="0" value="0" class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block font-semibold text-slate-300 mb-1">Reporter Name</label>
+                        <input type="text" id="crud-inc-reporter" class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-300 mb-1">Reporter Phone *</label>
+                        <input type="tel" id="crud-inc-phone" required class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-300 mb-1">Notes / Vulnerable Persons</label>
+                    <textarea id="crud-inc-notes" rows="2" class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white"></textarea>
+                </div>
+                <div class="pt-2 flex justify-end gap-2 border-t border-slate-800">
+                    <button type="button" onclick="closeModal('incident-form-modal')" class="px-3 py-1.5 bg-slate-800 text-slate-300 rounded font-medium">Cancel</button>
+                    <button type="submit" class="px-4 py-1.5 bg-blue-700 hover:bg-blue-600 text-white rounded font-bold">Save Incident</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 4: Create / Edit Rescue Unit -->
+    <div id="unit-form-modal" class="modal-overlay hidden p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded w-full max-w-md shadow-2xl overflow-hidden">
+            <div class="px-4 py-3 bg-slate-800 border-b border-slate-700 flex items-center justify-between text-xs">
+                <span id="unit-modal-title" class="font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-life-ring text-emerald-400"></i>Manage Rescue Unit
+                </span>
+                <button type="button" onclick="closeModal('unit-form-modal')" class="text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+            <form id="unit-crud-form" class="p-4 text-xs space-y-3">
+                <input type="hidden" id="crud-unit-mode" value="create">
+                <div>
+                    <label class="block font-semibold text-slate-300 mb-1">Unit ID *</label>
+                    <input type="text" id="crud-unit-id" placeholder="e.g. SAR-5" required class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-300 mb-1">Unit / Team Name *</label>
+                    <input type="text" id="crud-unit-name" placeholder="e.g. SAR Team Charlie (Swiftwater)" required class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block font-semibold text-slate-300 mb-1">Officer in Charge</label>
+                        <input type="text" id="crud-unit-leader" placeholder="e.g. Capt. J. Perez" required class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-300 mb-1">Vehicle / Asset</label>
+                        <input type="text" id="crud-unit-vehicle" placeholder="e.g. Rubber Boat #2" required class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block font-semibold text-slate-300 mb-1">Assigned Sector</label>
+                        <input type="text" id="crud-unit-sector" placeholder="e.g. Vitali Basin" required class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-300 mb-1">Status</label>
+                        <select id="crud-unit-status" class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white">
+                            <option value="Available">Available</option>
+                            <option value="Dispatched">Dispatched</option>
+                            <option value="On Scene">On Scene</option>
+                            <option value="Standby">Standby</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-300 mb-1">Radio / Phone Contact *</label>
+                    <input type="text" id="crud-unit-contact" placeholder="e.g. VHF Ch 14 / 0917-111-2222" required class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white">
+                </div>
+                <div class="pt-2 flex justify-end gap-2 border-t border-slate-800">
+                    <button type="button" onclick="closeModal('unit-form-modal')" class="px-3 py-1.5 bg-slate-800 text-slate-300 rounded font-medium">Cancel</button>
+                    <button type="submit" class="px-4 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white rounded font-bold">Save Unit</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 5: Create / Edit Evacuation Shelter -->
+    <div id="evac-form-modal" class="modal-overlay hidden p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded w-full max-w-md shadow-2xl overflow-hidden">
+            <div class="px-4 py-3 bg-slate-800 border-b border-slate-700 flex items-center justify-between text-xs">
+                <span id="evac-modal-title" class="font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-person-shelter text-blue-400"></i>Manage Evacuation Shelter
+                </span>
+                <button type="button" onclick="closeModal('evac-form-modal')" class="text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+            <form id="evac-crud-form" class="p-4 text-xs space-y-3">
+                <input type="hidden" id="crud-evac-mode" value="create">
+                <div>
+                    <label class="block font-semibold text-slate-300 mb-1">Shelter ID *</label>
+                    <input type="text" id="crud-evac-id" placeholder="e.g. EC-05" required class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white">
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-300 mb-1">Facility Name *</label>
+                    <input type="text" id="crud-evac-name" placeholder="e.g. Ayala Covered Court" required class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block font-semibold text-slate-300 mb-1">Barangay</label>
+                        <select id="crud-evac-barangay" class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white"></select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-300 mb-1">Status</label>
+                        <select id="crud-evac-status" class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white">
+                            <option value="Open">Open</option>
+                            <option value="Near Capacity">Near Capacity</option>
+                            <option value="Full">Full</option>
+                            <option value="Closed">Closed</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block font-semibold text-slate-300 mb-1">Max Capacity (Pax)</label>
+                        <input type="number" id="crud-evac-capacity" min="10" value="500" required class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white">
+                    </div>
+                    <div>
+                        <label class="block font-semibold text-slate-300 mb-1">Current Occupancy</label>
+                        <input type="number" id="crud-evac-occupancy" min="0" value="0" required class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-semibold text-slate-300 mb-1">On-Site Facilities (Comma separated)</label>
+                    <input type="text" id="crud-evac-facilities" placeholder="e.g. Potable Water, Medical Station, Generator" class="w-full bg-slate-950 border border-slate-700 rounded p-2 text-white">
+                </div>
+                <div class="pt-2 flex justify-end gap-2 border-t border-slate-800">
+                    <button type="button" onclick="closeModal('evac-form-modal')" class="px-3 py-1.5 bg-slate-800 text-slate-300 rounded font-medium">Cancel</button>
+                    <button type="submit" class="px-4 py-1.5 bg-blue-700 hover:bg-blue-600 text-white rounded font-bold">Save Shelter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/js/api-client.js"></script>
+    <script>
+        let incidents = [];
+        let units = [];
+        let evacCenters = [];
+        let advisories = [];
+        let riverStations = [];
+        let barangays = [];
+        let activeFilter = 'all';
+        let currentView = 'dashboard';
+        let map = null;
+        let markers = [];
+        let activeIncidentForDispatch = null;
+
+        // Clock
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('cad-clock').textContent = 'PST ' + now.toLocaleTimeString('en-US', { hour12: false });
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        function openModal(id) { 
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('hidden'); 
+        }
+        function closeModal(id) { 
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden'); 
+        }
+
+        // --- NAVIGATION & VIEWS ---
+        function switchView(viewName) {
+            currentView = viewName;
+            document.querySelectorAll('.content-view').forEach(v => v.classList.add('hidden'));
+            const target = document.getElementById('view-' + viewName);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.sidebar-link').forEach(btn => {
+                if (btn.dataset.view === viewName) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+
+            if (viewName === 'dashboard' && map) {
+                setTimeout(() => map.invalidateSize(), 150);
+            }
+        }
+
+        // --- LEAFLET MAP ---
+        function initMap() {
+            map = L.map('cad-map').setView([6.9300, 122.0750], 13);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap | CDRRMO Zamboanga'
+            }).addTo(map);
+        }
+
+        function renderMapMarkers() {
+            if (!map) return;
+            markers.forEach(m => map.removeLayer(m));
+            markers = [];
+
+            // Incidents
+            incidents.forEach(inc => {
+                let pinClass = 'pin-medium';
+                if (inc.severity === 'Critical') pinClass = 'pin-critical';
+                else if (inc.severity === 'High') pinClass = 'pin-high';
+
+                const icon = L.divIcon({
+                    className: '',
+                    html: `<div class="map-marker-pin ${pinClass}"><i class="fa-solid fa-triangle-exclamation"></i></div>`,
+                    iconSize: [26, 26],
+                    iconAnchor: [13, 13]
+                });
+
+                const m = L.marker([parseFloat(inc.lat), parseFloat(inc.lng)], { icon }).addTo(map);
+                m.bindPopup(`
+                    <div class="text-xs p-1 text-slate-900 font-sans">
+                        <div class="font-bold text-red-700 uppercase">${inc.severity} &bull; ${inc.category}</div>
+                        <div class="font-semibold mt-0.5">${inc.title}</div>
+                        <div class="text-slate-600 mt-0.5">${inc.barangay} - ${inc.address}</div>
+                        ${parseInt(inc.stranded_count) > 0 ? `<div class="text-red-700 font-bold mt-1">Stranded: ${inc.stranded_count} pax</div>` : ''}
+                        <div class="mt-2 pt-1 border-t border-slate-200 flex gap-1">
+                            ${inc.status === 'Unverified' ? `<button onclick="verifyIncident('${inc.id}')" class="bg-amber-600 text-white px-2 py-0.5 rounded text-[11px] font-bold">Verify</button>` : ''}
+                            ${inc.status !== 'Dispatched' && inc.status !== 'Resolved' ? `<button onclick="openDispatchModal('${inc.id}')" class="bg-blue-700 text-white px-2 py-0.5 rounded text-[11px] font-bold">Dispatch</button>` : ''}
+                            ${inc.status === 'Dispatched' ? `<button onclick="resolveIncident('${inc.id}')" class="bg-emerald-700 text-white px-2 py-0.5 rounded text-[11px] font-bold">Resolve</button>` : ''}
+                        </div>
+                    </div>
+                `);
+                markers.push(m);
+            });
+
+            // Evacuation Centers
+            evacCenters.forEach(ec => {
+                const icon = L.divIcon({
+                    className: '',
+                    html: `<div class="map-marker-pin pin-evac"><i class="fa-solid fa-person-shelter"></i></div>`,
+                    iconSize: [24, 24],
+                    iconAnchor: [12, 12]
+                });
+                const m = L.marker([parseFloat(ec.lat), parseFloat(ec.lng)], { icon }).addTo(map);
+                m.bindPopup(`
+                    <div class="text-xs p-1 text-slate-900 font-sans">
+                        <div class="font-bold text-blue-700 uppercase">Evacuation Shelter</div>
+                        <div class="font-bold mt-0.5">${ec.name}</div>
+                        <div class="text-slate-600">Barangay: ${ec.barangay}</div>
+                        <div class="text-slate-700 mt-1">Occupancy: <strong>${ec.current_occupancy} / ${ec.capacity}</strong></div>
+                    </div>
+                `);
+                markers.push(m);
+            });
+
+            // SAR Units
+            units.forEach(u => {
+                const icon = L.divIcon({
+                    className: '',
+                    html: `<div class="map-marker-pin pin-sar"><i class="fa-solid fa-life-ring"></i></div>`,
+                    iconSize: [24, 24],
+                    iconAnchor: [12, 12]
+                });
+                const m = L.marker([parseFloat(u.lat), parseFloat(u.lng)], { icon }).addTo(map);
+                m.bindPopup(`
+                    <div class="text-xs p-1 text-slate-900 font-sans">
+                        <div class="font-bold text-emerald-800 uppercase">Rescue Team</div>
+                        <div class="font-bold mt-0.5">${u.name}</div>
+                        <div class="text-slate-600">Status: <strong>${u.status}</strong></div>
+                        <div class="text-slate-600">Sector: ${u.assigned_sector}</div>
+                    </div>
+                `);
+                markers.push(m);
+            });
+        }
+
+        // --- DASHBOARD TRIAGE TABLE ---
+        function renderDashboardTable() {
+            const tbody = document.getElementById('incidents-table-body');
+            const filtered = incidents.filter(i => {
+                if (activeFilter === 'all') return true;
+                return i.status.toLowerCase() === activeFilter.toLowerCase();
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-6 text-slate-400">No incident reports in this view.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(inc => {
+                let badge = 'bg-slate-800 text-slate-300';
+                if (inc.status === 'Verified') badge = 'bg-amber-950 text-amber-300 border border-amber-700';
+                if (inc.status === 'Dispatched') badge = 'bg-blue-950 text-blue-300 border border-blue-700 font-bold';
+                if (inc.status === 'Resolved') badge = 'bg-emerald-950 text-emerald-300 border border-emerald-700 font-bold';
+
+                let sevTag = 'text-amber-400 font-bold';
+                if (inc.severity === 'Critical') sevTag = 'text-red-400 font-extrabold';
+
+                return `
+                    <tr>
+                        <td class="font-mono text-slate-400 text-[11px]">${inc.id}</td>
+                        <td>
+                            <span class="${sevTag}">${inc.severity}</span>
+                            <div class="text-slate-400 text-[11px]">${inc.category}</div>
+                        </td>
+                        <td>
+                            <div class="font-semibold text-slate-200">${inc.title}</div>
+                            <div class="text-[11px] text-slate-400"><i class="fa-solid fa-location-dot text-red-500 mr-1"></i>${inc.barangay} - ${inc.address}</div>
+                            ${inc.notes ? `<div class="text-[11px] text-slate-300 mt-0.5 italic">"${inc.notes}"</div>` : ''}
+                        </td>
+                        <td class="text-[11px]">
+                            <div class="text-slate-200 font-medium">${inc.reporter_name}</div>
+                            <div class="font-mono text-slate-400">${inc.reporter_phone}</div>
+                            <div class="text-[10px] text-slate-500">${inc.created_at}</div>
+                        </td>
+                        <td class="text-center font-bold">
+                            ${parseInt(inc.stranded_count) > 0 ? `<span class="text-red-400 bg-red-950 px-1.5 py-0.5 rounded border border-red-800">${inc.stranded_count}</span>` : '<span class="text-slate-600">-</span>'}
+                        </td>
+                        <td>
+                            <span class="px-2 py-0.5 rounded text-[11px] ${badge}">${inc.status}</span>
+                            ${inc.assigned_unit_name ? `<div class="text-[10px] text-blue-400 font-medium mt-1">${inc.assigned_unit_name}</div>` : ''}
+                        </td>
+                        <td class="text-right space-x-1">
+                            ${inc.status === 'Unverified' ? `<button onclick="verifyIncident('${inc.id}')" class="bg-amber-600 hover:bg-amber-500 text-white px-2 py-0.5 rounded text-[11px] font-bold">Verify</button>` : ''}
+                            ${inc.status !== 'Dispatched' && inc.status !== 'Resolved' ? `<button onclick="openDispatchModal('${inc.id}')" class="bg-blue-700 hover:bg-blue-600 text-white px-2 py-0.5 rounded text-[11px] font-bold">Dispatch</button>` : ''}
+                            ${inc.status === 'Dispatched' ? `<button onclick="resolveIncident('${inc.id}')" class="bg-emerald-700 hover:bg-emerald-600 text-white px-2 py-0.5 rounded text-[11px] font-bold">Resolve</button>` : ''}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // --- DASHBOARD UNITS WIDGET ---
+        function renderDashboardUnits() {
+            const el = document.getElementById('units-list-container');
+            el.innerHTML = units.map(u => {
+                let badge = 'bg-emerald-950 text-emerald-400 border border-emerald-800';
+                if (u.status === 'Dispatched') badge = 'bg-blue-950 text-blue-400 border border-blue-800';
+                if (u.status === 'On Scene') badge = 'bg-amber-950 text-amber-400 border border-amber-800';
+
+                return `
+                    <div class="bg-slate-950 border border-slate-800 p-2 rounded">
+                        <div class="flex items-start justify-between">
+                            <div>
+                                <h4 class="font-bold text-slate-200 text-xs">${u.name}</h4>
+                                <div class="text-[11px] text-slate-400">${u.vehicle} &bull; ${u.leader}</div>
+                            </div>
+                            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${badge}">${u.status}</span>
+                        </div>
+                        <div class="mt-1 text-[11px] text-slate-400 flex justify-between">
+                            <span>Sector: ${u.assigned_sector}</span>
+                            <span class="font-mono">${u.contact.split('/')[0]}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // --- CRUD 1: INCIDENTS TABLE ---
+        function renderCrudIncidents(dataToRender = incidents) {
+            const tbody = document.getElementById('crud-incidents-table');
+            if (dataToRender.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="text-center py-6 text-slate-400">No incident records found.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = dataToRender.map(inc => `
+                <tr>
+                    <td class="font-mono text-slate-400 text-[11px]">${inc.id}</td>
+                    <td class="font-semibold text-slate-200">${inc.title}</td>
+                    <td>${inc.category}</td>
+                    <td><span class="${inc.severity === 'Critical' ? 'text-red-400 font-bold' : 'text-amber-400'}">${inc.severity}</span></td>
+                    <td>${inc.barangay} - ${inc.address}</td>
+                    <td>${inc.reporter_name} (${inc.reporter_phone})</td>
+                    <td><span class="px-2 py-0.5 rounded text-[10px] bg-slate-800 text-slate-300">${inc.status}</span></td>
+                    <td class="text-blue-400">${inc.assigned_unit_name || '-'}</td>
+                    <td class="text-right space-x-1.5">
+                        <button onclick="openEditIncidentModal('${inc.id}')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2 py-0.5 rounded text-[11px]">Edit</button>
+                        <button onclick="handleDeleteIncident('${inc.id}')" class="bg-red-950 hover:bg-red-800 text-red-300 border border-red-800 px-2 py-0.5 rounded text-[11px]">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // --- CRUD 2: UNITS TABLE ---
+        function renderCrudUnits() {
+            const tbody = document.getElementById('crud-units-table');
+            if (units.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="text-center py-6 text-slate-400">No response units registered.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = units.map(u => `
+                <tr>
+                    <td class="font-mono text-slate-400 text-[11px] font-bold">${u.id}</td>
+                    <td class="font-semibold text-slate-200">${u.name}</td>
+                    <td>${u.leader}</td>
+                    <td>${u.vehicle}</td>
+                    <td>${u.assigned_sector}</td>
+                    <td><span class="px-2 py-0.5 rounded text-[10px] bg-emerald-950 text-emerald-400 border border-emerald-800">${u.status}</span></td>
+                    <td class="font-mono text-slate-300">${u.contact}</td>
+                    <td class="text-right space-x-1.5">
+                        <button onclick="openUnitModal('edit', '${u.id}')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2 py-0.5 rounded text-[11px]">Edit</button>
+                        <button onclick="handleDeleteUnit('${u.id}')" class="bg-red-950 hover:bg-red-800 text-red-300 border border-red-800 px-2 py-0.5 rounded text-[11px]">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // --- CRUD 3: EVACUATION SHELTERS TABLE ---
+        function renderCrudEvac() {
+            const tbody = document.getElementById('crud-evac-table');
+            if (evacCenters.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-6 text-slate-400">No evacuation centers registered.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = evacCenters.map(ec => `
+                <tr>
+                    <td class="font-mono text-slate-400 text-[11px] font-bold">${ec.id}</td>
+                    <td class="font-semibold text-slate-200">${ec.name}</td>
+                    <td>${ec.barangay}</td>
+                    <td>
+                        <span class="font-bold">${ec.current_occupancy}</span> / ${ec.capacity}
+                        <span class="text-slate-400 text-[10px]">(${Math.round(ec.current_occupancy/ec.capacity*100)}%)</span>
+                    </td>
+                    <td><span class="px-2 py-0.5 rounded text-[10px] bg-blue-950 text-blue-300 border border-blue-800">${ec.status}</span></td>
+                    <td class="text-slate-400 text-[11px]">${ec.facilities || 'Basic Shelter'}</td>
+                    <td class="text-right space-x-1.5">
+                        <button onclick="openEvacModal('edit', '${ec.id}')" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2 py-0.5 rounded text-[11px]">Edit</button>
+                        <button onclick="handleDeleteEvac('${ec.id}')" class="bg-red-950 hover:bg-red-800 text-red-300 border border-red-800 px-2 py-0.5 rounded text-[11px]">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // --- CRUD 4: ADVISORIES TABLE ---
+        function renderCrudAdvisories() {
+            const tbody = document.getElementById('crud-advisories-table');
+            if (advisories.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="text-center py-6 text-slate-400">No broadcast advisories found.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = advisories.map(a => `
+                <tr>
+                    <td class="font-mono text-slate-400 text-[11px]">${a.id}</td>
+                    <td><span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${a.level === 'RED' ? 'bg-red-700 text-white' : 'bg-amber-700 text-white'}">${a.level}</span></td>
+                    <td class="font-semibold text-slate-200">${a.title}</td>
+                    <td>${a.barangays}</td>
+                    <td class="text-slate-300 text-[11px] max-w-xs truncate">${a.message}</td>
+                    <td class="text-[10px] text-slate-400">${a.created_at}</td>
+                    <td>${parseInt(a.is_active) === 1 ? '<span class="text-emerald-400 font-bold">Yes</span>' : '<span class="text-slate-500">No</span>'}</td>
+                    <td class="text-right">
+                        <button onclick="handleDeleteAdvisory('${a.id}')" class="bg-red-950 hover:bg-red-800 text-red-300 border border-red-800 px-2 py-0.5 rounded text-[11px]">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // --- CRUD 5: RIVER BASINS VIEW ---
+        function renderRiverStations() {
+            const container = document.getElementById('rivers-card-grid');
+            if (riverStations.length === 0) {
+                container.innerHTML = `<div class="text-xs text-slate-500 py-6">No river stations recorded.</div>`;
+                return;
+            }
+
+            container.innerHTML = riverStations.map(r => {
+                const cur = parseFloat(r.current_level);
+                const crit = parseFloat(r.critical_level);
+                const alertLvl = parseFloat(r.alert_level);
+                const isCrit = cur >= crit;
+                const isAlert = cur >= alertLvl;
+
+                let border = isCrit ? 'border-red-600 bg-red-950/20' : (isAlert ? 'border-amber-600 bg-amber-950/20' : 'border-slate-800 bg-slate-900');
+                let badge = isCrit ? 'bg-red-700 text-white' : (isAlert ? 'bg-amber-600 text-white' : 'bg-emerald-800 text-white');
+                let statusLabel = isCrit ? 'CRITICAL OVERFLOW' : (isAlert ? 'HIGH ALERT' : 'NORMAL');
+
+                return `
+                    <div class="border ${border} p-3.5 rounded flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="font-mono text-slate-400 text-[11px]">${r.id}</span>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold ${badge}">${statusLabel}</span>
+                            </div>
+                            <h3 class="font-bold text-sm text-slate-100">${r.name}</h3>
+                            <div class="text-xs text-slate-400 mt-0.5">${r.river_basin}</div>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-t border-slate-800">
+                            <div class="flex justify-between items-baseline mb-2">
+                                <span class="text-xs text-slate-400">Current Depth:</span>
+                                <span class="text-2xl font-black ${isCrit ? 'text-red-400' : 'text-slate-100'}">${cur.toFixed(2)} m</span>
+                            </div>
+                            <div class="space-y-1 text-[11px] text-slate-400 font-mono">
+                                <div class="flex justify-between"><span>Alert Threshold:</span><span>${alertLvl.toFixed(2)} m</span></div>
+                                <div class="flex justify-between"><span>Critical Threshold:</span><span class="text-red-400">${crit.toFixed(2)} m</span></div>
+                                <div class="flex justify-between"><span>Water Trend:</span><span class="font-sans font-bold text-slate-200">${r.trend}</span></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateStats() {
+            document.getElementById('stat-total').textContent = incidents.length;
+            document.getElementById('stat-critical').textContent = incidents.filter(i => i.severity === 'Critical' && i.status !== 'Resolved').length;
+            const dispatched = incidents.filter(i => i.status === 'Dispatched').length;
+            document.getElementById('stat-dispatched').textContent = dispatched;
+            const avail = units.filter(u => u.status === 'Available').length;
+            document.getElementById('stat-units').textContent = `${avail} / ${units.length}`;
+            const evac = evacCenters.reduce((sum, e) => sum + parseInt(e.current_occupancy), 0);
+            document.getElementById('stat-evacuees').textContent = evac.toLocaleString();
+
+            document.getElementById('sb-incident-count').textContent = incidents.length;
+            document.getElementById('sb-sar-count').textContent = dispatched;
+        }
+
+        // --- DISPATCH ACTIONS ---
+        async function verifyIncident(id) {
+            const res = await SafeIkawAPI.updateIncidentStatus('verify', id);
+            if (res.success) await refreshData();
+        }
+
+        function openDispatchModal(id) {
+            const inc = incidents.find(i => i.id === id);
+            if (!inc) return;
+            activeIncidentForDispatch = id;
+
+            document.getElementById('dispatch-summary').innerHTML = `
+                <div class="font-bold text-slate-100">${inc.id}: ${inc.title}</div>
+                <div class="text-slate-400 mt-0.5">${inc.barangay} - ${inc.address}</div>
+                <div class="text-amber-400 font-semibold mt-1">Severity: ${inc.severity} &bull; Stranded: ${inc.stranded_count} pax</div>
+            `;
+
+            const select = document.getElementById('dispatch-select-unit');
+            select.innerHTML = units.map(u => `
+                <option value="${u.id}" ${u.status !== 'Available' ? 'disabled' : ''}>
+                    ${u.name} [${u.status}] - ${u.assigned_sector}
+                </option>
+            `).join('');
+
+            openModal('dispatch-modal');
+        }
+
+        async function confirmDispatch() {
+            const unitId = document.getElementById('dispatch-select-unit').value;
+            const res = await SafeIkawAPI.updateIncidentStatus('dispatch', activeIncidentForDispatch, unitId);
+            if (res.success) {
+                closeModal('dispatch-modal');
+                await refreshData();
+            }
+        }
+
+        async function resolveIncident(id) {
+            const res = await SafeIkawAPI.updateIncidentStatus('resolve', id);
+            if (res.success) await refreshData();
+        }
+
+        // --- CRUD ACTIONS: INCIDENTS ---
+        function openCreateIncidentModal() {
+            document.getElementById('inc-modal-title').innerHTML = '<i class="fa-solid fa-plus text-blue-400"></i>Create New Incident';
+            document.getElementById('crud-inc-mode').value = 'create';
+            document.getElementById('crud-inc-id').value = '';
+            document.getElementById('incident-crud-form').reset();
+            openModal('incident-form-modal');
+        }
+
+        function openEditIncidentModal(id) {
+            const inc = incidents.find(i => i.id === id);
+            if (!inc) return;
+            document.getElementById('inc-modal-title').innerHTML = '<i class="fa-solid fa-pen-to-square text-amber-500"></i>Edit Incident: ' + id;
+            document.getElementById('crud-inc-mode').value = 'update';
+            document.getElementById('crud-inc-id').value = inc.id;
+            document.getElementById('crud-inc-title').value = inc.title;
+            document.getElementById('crud-inc-category').value = inc.category;
+            document.getElementById('crud-inc-severity').value = inc.severity;
+            document.getElementById('crud-inc-barangay').value = inc.barangay;
+            document.getElementById('crud-inc-address').value = inc.address;
+            document.getElementById('crud-inc-status').value = inc.status;
+            document.getElementById('crud-inc-stranded').value = inc.stranded_count;
+            document.getElementById('crud-inc-reporter').value = inc.reporter_name;
+            document.getElementById('crud-inc-phone').value = inc.reporter_phone;
+            document.getElementById('crud-inc-notes').value = inc.notes || '';
+            openModal('incident-form-modal');
+        }
+
+        document.getElementById('incident-crud-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const mode = document.getElementById('crud-inc-mode').value;
+            const payload = {
+                title: document.getElementById('crud-inc-title').value,
+                category: document.getElementById('crud-inc-category').value,
+                severity: document.getElementById('crud-inc-severity').value,
+                barangay: document.getElementById('crud-inc-barangay').value,
+                address: document.getElementById('crud-inc-address').value,
+                status: document.getElementById('crud-inc-status').value,
+                stranded_count: document.getElementById('crud-inc-stranded').value,
+                reporter_name: document.getElementById('crud-inc-reporter').value,
+                reporter_phone: document.getElementById('crud-inc-phone').value,
+                notes: document.getElementById('crud-inc-notes').value
+            };
+
+            let res;
+            if (mode === 'create') {
+                res = await SafeIkawAPI.createIncident(payload);
+            } else {
+                payload.id = document.getElementById('crud-inc-id').value;
+                res = await SafeIkawAPI.updateIncidentData(payload);
+            }
+
+            if (res.success) {
+                closeModal('incident-form-modal');
+                await refreshData();
+            } else {
+                alert(res.error || 'Failed to save incident');
+            }
+        });
+
+        async function handleDeleteIncident(id) {
+            if (confirm(`Are you sure you want to delete incident ${id}?`)) {
+                const res = await SafeIkawAPI.deleteIncident(id);
+                if (res.success) await refreshData();
+            }
+        }
+
+        function handleIncidentSearch() {
+            const query = document.getElementById('inc-search').value.toLowerCase().trim();
+            if (!query) {
+                renderCrudIncidents(incidents);
+                return;
+            }
+            const filtered = incidents.filter(i => 
+                i.id.toLowerCase().includes(query) ||
+                i.title.toLowerCase().includes(query) ||
+                i.barangay.toLowerCase().includes(query) ||
+                i.reporter_name.toLowerCase().includes(query)
+            );
+            renderCrudIncidents(filtered);
+        }
+
+        // --- CRUD ACTIONS: RESCUE UNITS ---
+        function openUnitModal(mode, id = null) {
+            document.getElementById('crud-unit-mode').value = mode;
+            if (mode === 'create') {
+                document.getElementById('unit-modal-title').innerHTML = '<i class="fa-solid fa-plus text-emerald-400"></i>Register Response Unit';
+                document.getElementById('crud-unit-id').readOnly = false;
+                document.getElementById('unit-crud-form').reset();
+            } else {
+                const u = units.find(x => x.id === id);
+                if (!u) return;
+                document.getElementById('unit-modal-title').innerHTML = '<i class="fa-solid fa-pen-to-square text-emerald-400"></i>Edit Unit: ' + id;
+                document.getElementById('crud-unit-id').value = u.id;
+                document.getElementById('crud-unit-id').readOnly = true;
+                document.getElementById('crud-unit-name').value = u.name;
+                document.getElementById('crud-unit-leader').value = u.leader;
+                document.getElementById('crud-unit-vehicle').value = u.vehicle;
+                document.getElementById('crud-unit-sector').value = u.assigned_sector;
+                document.getElementById('crud-unit-status').value = u.status;
+                document.getElementById('crud-unit-contact').value = u.contact;
+            }
+            openModal('unit-form-modal');
+        }
+
+        document.getElementById('unit-crud-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const mode = document.getElementById('crud-unit-mode').value;
+            const payload = {
+                action: mode === 'create' ? 'create' : 'update',
+                id: document.getElementById('crud-unit-id').value,
+                name: document.getElementById('crud-unit-name').value,
+                leader: document.getElementById('crud-unit-leader').value,
+                vehicle: document.getElementById('crud-unit-vehicle').value,
+                assigned_sector: document.getElementById('crud-unit-sector').value,
+                status: document.getElementById('crud-unit-status').value,
+                contact: document.getElementById('crud-unit-contact').value
+            };
+
+            const res = await SafeIkawAPI.saveUnit(payload);
+            if (res.success) {
+                closeModal('unit-form-modal');
+                await refreshData();
+            } else {
+                alert(res.error || 'Failed to save unit');
+            }
+        });
+
+        async function handleDeleteUnit(id) {
+            if (confirm(`Are you sure you want to remove rescue unit ${id}?`)) {
+                const res = await SafeIkawAPI.deleteUnit(id);
+                if (res.success) await refreshData();
+            }
+        }
+
+        // --- CRUD ACTIONS: EVACUATION SHELTERS ---
+        function openEvacModal(mode, id = null) {
+            document.getElementById('crud-evac-mode').value = mode;
+            if (mode === 'create') {
+                document.getElementById('evac-modal-title').innerHTML = '<i class="fa-solid fa-plus text-blue-400"></i>Add Evacuation Center';
+                document.getElementById('crud-evac-id').readOnly = false;
+                document.getElementById('evac-crud-form').reset();
+            } else {
+                const ec = evacCenters.find(x => x.id === id);
+                if (!ec) return;
+                document.getElementById('evac-modal-title').innerHTML = '<i class="fa-solid fa-pen-to-square text-blue-400"></i>Edit Shelter: ' + id;
+                document.getElementById('crud-evac-id').value = ec.id;
+                document.getElementById('crud-evac-id').readOnly = true;
+                document.getElementById('crud-evac-name').value = ec.name;
+                document.getElementById('crud-evac-barangay').value = ec.barangay;
+                document.getElementById('crud-evac-capacity').value = ec.capacity;
+                document.getElementById('crud-evac-occupancy').value = ec.current_occupancy;
+                document.getElementById('crud-evac-status').value = ec.status;
+                document.getElementById('crud-evac-facilities').value = ec.facilities || '';
+            }
+            openModal('evac-form-modal');
+        }
+
+        document.getElementById('evac-crud-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const mode = document.getElementById('crud-evac-mode').value;
+            const payload = {
+                action: mode === 'create' ? 'create' : 'update',
+                id: document.getElementById('crud-evac-id').value,
+                name: document.getElementById('crud-evac-name').value,
+                barangay: document.getElementById('crud-evac-barangay').value,
+                capacity: document.getElementById('crud-evac-capacity').value,
+                current_occupancy: document.getElementById('crud-evac-occupancy').value,
+                status: document.getElementById('crud-evac-status').value,
+                facilities: document.getElementById('crud-evac-facilities').value
+            };
+
+            const res = await SafeIkawAPI.saveEvacuationCenter(payload);
+            if (res.success) {
+                closeModal('evac-form-modal');
+                await refreshData();
+            } else {
+                alert(res.error || 'Failed to save evacuation center');
+            }
+        });
+
+        async function handleDeleteEvac(id) {
+            if (confirm(`Are you sure you want to remove evacuation shelter ${id}?`)) {
+                const res = await SafeIkawAPI.deleteEvacuationCenter(id);
+                if (res.success) await refreshData();
+            }
+        }
+
+        // --- CRUD ACTIONS: ADVISORIES ---
+        document.getElementById('broadcast-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const selectedBarangays = Array.from(document.getElementById('bc-barangays').selectedOptions).map(o => o.value);
+            const res = await SafeIkawAPI.broadcastAdvisory({
+                title: document.getElementById('bc-title').value,
+                level: document.getElementById('bc-level').value,
+                barangays: selectedBarangays.length > 0 ? selectedBarangays : ["City-wide"],
+                message: document.getElementById('bc-message').value
+            });
+            if (res.success) {
+                closeModal('broadcast-modal');
+                e.target.reset();
+                await refreshAdvisories();
+                await refreshData();
+            }
+        });
+
+        async function handleDeleteAdvisory(id) {
+            if (confirm(`Are you sure you want to delete advisory ${id}?`)) {
+                const res = await SafeIkawAPI.deleteAdvisory(id);
+                if (res.success) {
+                    await refreshAdvisories();
+                    await refreshData();
+                }
+            }
+        }
+
+        // Filter button listeners
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.filter-btn').forEach(b => {
+                    b.classList.remove('bg-slate-800', 'text-white');
+                    b.classList.add('text-slate-400');
+                });
+                e.currentTarget.classList.add('bg-slate-800', 'text-white');
+                e.currentTarget.classList.remove('text-slate-400');
+                activeFilter = e.currentTarget.dataset.filter;
+                renderDashboardTable();
+            });
+        });
+
+        async function refreshAdvisories() {
+            const advRes = await SafeIkawAPI.getAdvisories();
+            if (advRes.success && advRes.data.length > 0) {
+                advisories = advRes.data;
+                const a = advisories[0];
+                document.getElementById('banner-text').textContent = `${a.level}: ${a.title} (${a.barangays}) - ${a.message}`;
+                document.getElementById('banner-timestamp').textContent = a.created_at;
+                renderCrudAdvisories();
+            }
+        }
+
+        async function refreshData() {
+            const [incRes, resRes, advRes, riverRes] = await Promise.all([
+                SafeIkawAPI.getIncidents(),
+                SafeIkawAPI.getResources('all'),
+                SafeIkawAPI.getAdvisories(),
+                SafeIkawAPI.getRiverStations()
+            ]);
+
+            if (incRes.success) incidents = incRes.data;
+            if (advRes.success) advisories = advRes.data;
+            if (riverRes.success) {
+                riverStations = riverRes.data;
+                renderRiverStations();
+            }
+            if (resRes.success) {
+                units = resRes.data.rescue_units || [];
+                evacCenters = resRes.data.evacuation_centers || [];
+                barangays = resRes.data.barangays || [];
+                
+                // Populate selects
+                const populateSelect = (selectId) => {
+                    const el = document.getElementById(selectId);
+                    if (el && el.children.length === 0) {
+                        el.innerHTML = barangays.map(b => `<option value="${b.name}">${b.name}</option>`).join('');
+                    }
+                };
+                populateSelect('crud-inc-barangay');
+                populateSelect('crud-evac-barangay');
+
+                const bSelect = document.getElementById('bc-barangays');
+                if (bSelect && bSelect.children.length === 0) {
+                    bSelect.innerHTML = barangays.map(b => `<option value="${b.name}">${b.name}</option>`).join('') + '<option value="City-wide" selected>City-wide (All)</option>';
+                }
+            }
+
+            renderDashboardTable();
+            renderDashboardUnits();
+            renderCrudIncidents();
+            renderCrudUnits();
+            renderCrudEvac();
+            renderCrudAdvisories();
+            updateStats();
+            renderMapMarkers();
+        }
+
+        // Initialize and auto-refresh every 8 seconds
+        window.addEventListener('DOMContentLoaded', async () => {
+            initMap();
+            await refreshData();
+            await refreshAdvisories();
+            setInterval(async () => {
+                await refreshData();
+                await refreshAdvisories();
+            }, 8000);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SafeIkaw - Citizen Emergency & Disaster Reporting</title>
+    <!-- Tailwind CSS (utility base) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Leaflet CSS & JS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="assets/css/app.css">
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        #mobile-pin-map {
+            width: 100%;
+            height: 200px;
+            border-radius: 6px;
+            z-index: 10;
+        }
+        .type-badge {
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .type-badge.selected {
+            background-color: #1d4ed8;
+            color: #ffffff;
+            border-color: #1d4ed8;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen pb-16 antialiased selection:bg-red-700 selection:text-white">
+
+    <!-- Top Civic Header -->
+    <header class="bg-slate-900 text-white sticky top-0 z-40 border-b border-slate-800">
+        <div class="max-w-md mx-auto px-4 py-2 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded bg-red-700 flex items-center justify-center font-extrabold text-white text-sm">
+                    S
+                </div>
+                <div>
+                    <h1 class="text-xs font-bold tracking-tight leading-none text-white uppercase">SafeIkaw Citizen</h1>
+                    <p class="text-[10px] text-slate-300 mt-0.5">Zamboanga City DRRM Network</p>
+                </div>
+            </div>
+            <a href="index.html" class="text-[11px] bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1 rounded border border-slate-700 font-medium transition">
+                CDRRMO CAD &rarr;
+            </a>
+        </div>
+
+        <!-- Emergency Hotline Banner -->
+        <div class="bg-red-700 text-white px-4 py-1.5 text-xs font-semibold flex items-center justify-between max-w-md mx-auto">
+            <span class="flex items-center gap-1.5">
+                <i class="fa-solid fa-phone-volume"></i>
+                <span>CDRRMO Hotline:</span>
+            </span>
+            <div class="flex items-center gap-2">
+                <a href="tel:911" class="underline hover:text-red-100 font-bold">911</a>
+                <span>&bull;</span>
+                <a href="tel:09177039111" class="underline hover:text-red-100 font-mono">0917-703-9111</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Mobile Content Area (Mobile Viewport Centered) -->
+    <main class="max-w-md mx-auto w-full flex-1 p-3.5 space-y-3.5">
+
+        <!-- TAB 1: HOME & 1-TAP SOS -->
+        <section id="tab-home" class="tab-content space-y-3">
+            
+            <!-- Immediate Rescue SOS Card -->
+            <div class="bg-white border-2 border-red-700 rounded p-3.5 shadow-sm">
+                <div class="flex items-center gap-1.5 text-red-700 font-bold text-xs uppercase tracking-wide mb-1">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <span>Life-Threatening Emergency</span>
+                </div>
+                <h2 class="text-sm font-bold text-slate-900 leading-snug">Trapped or Need Swift Water Rescue?</h2>
+                <p class="text-xs text-slate-600 mt-1 leading-normal">
+                    Transmits your real-time GPS coordinates directly to the CDRRMO command desk and logs an immediate SOS ticket in the database.
+                </p>
+
+                <button id="btn-trigger-sos" class="w-full mt-3 bg-red-700 hover:bg-red-800 active:bg-red-900 text-white py-3 px-4 rounded font-bold text-xs flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-tower-broadcast text-sm"></i>
+                    <span>SEND EMERGENCY SOS BEACON</span>
+                </button>
+            </div>
+
+            <!-- Report Incident Shortcut -->
+            <div class="bg-white border border-slate-300 rounded p-3.5 shadow-sm">
+                <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wide">Report Flooding or Hazards</h3>
+                <p class="text-xs text-slate-600 mt-1">Submit reports with exact map pin coordinates, photo evidence, and stranded victim count.</p>
+                <button onclick="switchTab('report')" class="w-full mt-2.5 bg-blue-700 hover:bg-blue-800 text-white py-2 px-3 rounded font-semibold text-xs flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-map-pin mr-1"></i>
+                    <span>Report Incident with Map Pin</span>
+                </button>
+            </div>
+
+            <!-- Live River Gauging Telemetry Widget -->
+            <div class="bg-white border border-slate-300 rounded p-3 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wide text-slate-800 flex items-center gap-1.5">
+                        <i class="fa-solid fa-water text-blue-600"></i>River Basin Water Levels
+                    </span>
+                    <span class="text-[10px] text-slate-500 font-mono">Live Telemetry</span>
+                </div>
+                <div id="mobile-river-list" class="space-y-1.5">
+                    <div class="text-xs text-slate-500 py-2">Loading river station telemetry...</div>
+                </div>
+            </div>
+
+            <!-- Active Public Warnings -->
+            <div>
+                <div class="flex items-center justify-between mb-1.5">
+                    <h3 class="text-xs font-bold uppercase tracking-wide text-slate-700">Official Advisories</h3>
+                    <span class="text-[11px] text-blue-700 font-semibold cursor-pointer" onclick="switchTab('advisories')">View all</span>
+                </div>
+                <div id="mobile-home-alerts" class="space-y-2">
+                    <div class="text-xs text-slate-500 py-2">Loading advisories from CDRRMO...</div>
+                </div>
+            </div>
+
+            <!-- Hotlines Directory -->
+            <div class="bg-slate-100 border border-slate-200 rounded p-3 text-xs">
+                <h4 class="font-bold text-slate-800 mb-2 uppercase text-[11px]">Emergency Contacts (Zamboanga City)</h4>
+                <div class="space-y-1.5 text-slate-600">
+                    <div class="flex justify-between py-1 border-b border-slate-200">
+                        <span>CDRRMO Operations Desk</span>
+                        <a href="tel:09177039111" class="font-mono font-bold text-blue-700">0917-703-9111</a>
+                    </div>
+                    <div class="flex justify-between py-1 border-b border-slate-200">
+                        <span>Philippine Red Cross - Zamboanga</span>
+                        <a href="tel:0629912020" class="font-mono font-bold text-blue-700">(062) 991-2020</a>
+                    </div>
+                    <div class="flex justify-between py-1 border-b border-slate-200">
+                        <span>Bureau of Fire Protection (BFP)</span>
+                        <a href="tel:0629912111" class="font-mono font-bold text-blue-700">(062) 991-2111</a>
+                    </div>
+                    <div class="flex justify-between py-1">
+                        <span>Zamboanga City Police (ZCPO)</span>
+                        <a href="tel:0629913101" class="font-mono font-bold text-blue-700">(062) 991-3101</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- TAB 2: INCIDENT REPORT FORM (HYBRID INPUT + MAP PIN) -->
+        <section id="tab-report" class="tab-content hidden space-y-3">
+            <div class="bg-white border border-slate-300 rounded p-3.5 shadow-sm">
+                <div class="border-b border-slate-200 pb-2.5 mb-2.5">
+                    <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wide">Incident Report Form</h2>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Select or type the hazard, pin exact location, and log details.</p>
+                </div>
+
+                <form id="mobile-report-form" class="space-y-3 text-xs">
+                    
+                    <!-- Interactive Pin Map -->
+                    <div class="bg-slate-50 border border-slate-300 rounded p-2.5 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="font-semibold text-slate-800 flex items-center gap-1.5">
+                                <i class="fa-solid fa-location-dot text-red-600"></i>
+                                <span>Pin Exact Incident Location</span>
+                            </span>
+                            <button type="button" onclick="detectUserLocation()" class="bg-blue-700 hover:bg-blue-800 text-white px-2 py-1 rounded text-[10px] font-bold flex items-center gap-1">
+                                <i class="fa-solid fa-crosshairs"></i>
+                                <span>Use GPS Location</span>
+                            </button>
+                        </div>
+                        <p class="text-[10px] text-slate-500">Tap anywhere on the map or drag the pin to set the exact spot.</p>
+                        
+                        <div id="mobile-pin-map" class="border border-slate-300"></div>
+
+                        <!-- Readonly Coordinates Indicator -->
+                        <div class="flex items-center justify-between text-[11px] font-mono text-slate-600 bg-white p-1.5 rounded border border-slate-200">
+                            <span>Lat: <strong id="lbl-pin-lat" class="text-slate-900">6.93000</strong></span>
+                            <span>Lng: <strong id="lbl-pin-lng" class="text-slate-900">122.07500</strong></span>
+                        </div>
+                        <input type="hidden" id="m-lat" name="lat" value="6.9300000">
+                        <input type="hidden" id="m-lng" name="lng" value="122.0750000">
+                    </div>
+
+                    <!-- HYBRID INCIDENT TYPE: TAP BADGES + CUSTOM INPUT -->
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1.5">Select Incident Category or Type Custom *</label>
+                        <div class="grid grid-cols-2 gap-1.5 mb-2">
+                            <button type="button" onclick="selectCategory('Flash Flood')" class="type-badge selected border border-slate-300 rounded p-2 text-center text-xs font-medium bg-slate-50" data-cat="Flash Flood">
+                                <i class="fa-solid fa-water text-blue-600 mr-1"></i>Flash Flood
+                            </button>
+                            <button type="button" onclick="selectCategory('Trapped Individuals')" class="type-badge border border-slate-300 rounded p-2 text-center text-xs font-medium bg-slate-50" data-cat="Trapped Individuals">
+                                <i class="fa-solid fa-person-shelter text-red-600 mr-1"></i>Trapped Persons
+                            </button>
+                            <button type="button" onclick="selectCategory('Cut-off Road')" class="type-badge border border-slate-300 rounded p-2 text-center text-xs font-medium bg-slate-50" data-cat="Cut-off Road">
+                                <i class="fa-solid fa-road-barrier text-amber-600 mr-1"></i>Blocked Road
+                            </button>
+                            <button type="button" onclick="selectCategory('Landslide Risk')" class="type-badge border border-slate-300 rounded p-2 text-center text-xs font-medium bg-slate-50" data-cat="Landslide Risk">
+                                <i class="fa-solid fa-hill-rockslide text-yellow-700 mr-1"></i>Landslide
+                            </button>
+                            <button type="button" onclick="selectCategory('Structural Damage')" class="type-badge border border-slate-300 rounded p-2 text-center text-xs font-medium bg-slate-50" data-cat="Structural Damage">
+                                <i class="fa-solid fa-building-circle-exclamation text-slate-700 mr-1"></i>Collapsed Bldg
+                            </button>
+                            <button type="button" onclick="selectCategory('Other')" class="type-badge border border-slate-300 rounded p-2 text-center text-xs font-medium bg-slate-50" data-cat="Other">
+                                <i class="fa-solid fa-pen mr-1"></i>Other (Specify)
+                            </button>
+                        </div>
+                        
+                        <!-- Editable Input for Incident Type -->
+                        <div id="custom-cat-container" class="mt-1">
+                            <label class="block text-[10px] text-slate-500 mb-0.5">Category Name / Custom Hazard:</label>
+                            <input type="text" id="m-category-input" required value="Flash Flood" placeholder="e.g. Broken Electrical Wire / Bridge Crack" class="w-full bg-slate-50 border border-slate-300 rounded p-2 text-slate-900 font-semibold focus:bg-white focus:border-blue-600">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Headline / Brief Description *</label>
+                        <input type="text" id="m-title" required placeholder="e.g. Tumaga Riverbank overflowing near Purok 4" class="w-full bg-slate-50 border border-slate-300 rounded p-2 text-slate-900 focus:bg-white focus:border-blue-600">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block font-semibold text-slate-700 mb-1">Severity *</label>
+                            <select id="m-severity" class="w-full bg-slate-50 border border-slate-300 rounded p-2 text-slate-900 focus:bg-white focus:border-blue-600">
+                                <option value="Critical">Critical (Immediate rescue)</option>
+                                <option value="High" selected>High (Rapid rise)</option>
+                                <option value="Medium">Medium (Precaution)</option>
+                                <option value="Low">Low (Monitoring)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-700 mb-1">Barangay *</label>
+                            <select id="m-barangay" class="w-full bg-slate-50 border border-slate-300 rounded p-2 text-slate-900 focus:bg-white focus:border-blue-600"></select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Street / Landmark Address *</label>
+                        <input type="text" id="m-address" required placeholder="e.g. Near elementary chapel / Zone 3" class="w-full bg-slate-50 border border-slate-300 rounded p-2 text-slate-900 focus:bg-white focus:border-blue-600">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block font-semibold text-slate-700 mb-1">Stranded Individuals</label>
+                            <input type="number" id="m-stranded" min="0" value="0" class="w-full bg-slate-50 border border-slate-300 rounded p-2 text-slate-900 focus:bg-white focus:border-blue-600">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-700 mb-1">Water Depth</label>
+                            <select id="m-water" class="w-full bg-slate-50 border border-slate-300 rounded p-2 text-slate-900 focus:bg-white focus:border-blue-600">
+                                <option value="N/A">Not Applicable</option>
+                                <option value="Ankle to Knee (0.3m)">Ankle to Knee (0.3m)</option>
+                                <option value="Waist Deep (1.0m)">Waist Deep (1.0m)</option>
+                                <option value="Chest Deep (1.4m)">Chest Deep (1.4m)</option>
+                                <option value="Roof Level (2.0m+)">Roof Level (2.0m+)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block font-semibold text-slate-700 mb-1">Reporter Name</label>
+                            <input type="text" id="m-reporter-name" placeholder="Resident name" class="w-full bg-slate-50 border border-slate-300 rounded p-2 text-slate-900 focus:bg-white focus:border-blue-600">
+                        </div>
+                        <div>
+                            <label class="block font-semibold text-slate-700 mb-1">Contact Phone *</label>
+                            <input type="tel" id="m-reporter-phone" required placeholder="09XX-XXX-XXXX" class="w-full bg-slate-50 border border-slate-300 rounded p-2 text-slate-900 focus:bg-white focus:border-blue-600">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block font-semibold text-slate-700 mb-1">Situation Notes / Medical Needs</label>
+                        <textarea id="m-notes" rows="2" placeholder="e.g. 2 seniors, disabled family member, impassable by motorcycle..." class="w-full bg-slate-50 border border-slate-300 rounded p-2 text-slate-900 focus:bg-white focus:border-blue-600"></textarea>
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200 rounded p-2.5">
+                        <label class="block font-semibold text-slate-700 mb-1">Photo Evidence</label>
+                        <input type="file" id="m-photo" name="photo" accept="image/*" class="text-xs text-slate-600 w-full file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-slate-200 file:text-slate-700">
+                        <p class="text-[10px] text-slate-500 mt-1">Files are securely uploaded to server storage.</p>
+                    </div>
+
+                    <button type="submit" class="w-full bg-blue-700 hover:bg-blue-800 text-white py-2.5 px-3 rounded font-bold text-xs shadow-sm transition">
+                        Submit Report to CDRRMO
+                    </button>
+                </form>
+            </div>
+        </section>
+
+
+        <!-- TAB 3: EVACUATION SHELTERS (FROM SQL) -->
+        <section id="tab-evac" class="tab-content hidden space-y-2.5">
+            <div>
+                <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wide">Designated Evacuation Shelters</h2>
+                <p class="text-[11px] text-slate-500 mt-0.5">Real-time occupancy data reported by Zamboanga CDRRMO.</p>
+            </div>
+            <div id="mobile-evac-list" class="space-y-2">
+                <div class="text-xs text-slate-500 py-3">Loading evacuation shelters...</div>
+            </div>
+        </section>
+
+
+        <!-- TAB 4: OFFICIAL ADVISORIES (FROM SQL) -->
+        <section id="tab-advisories" class="tab-content hidden space-y-2.5">
+            <div>
+                <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wide">Active Public Advisories</h2>
+                <p class="text-[11px] text-slate-500 mt-0.5">Official warnings issued by CDRRMO operations.</p>
+            </div>
+            <div id="mobile-advisories-list" class="space-y-2">
+                <div class="text-xs text-slate-500 py-3">Loading active advisories...</div>
+            </div>
+        </section>
+
+
+        <!-- TAB 5: INCIDENT TRACKING FEED (FROM SQL) -->
+        <section id="tab-status" class="tab-content hidden space-y-2.5">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-xs font-bold text-slate-900 uppercase tracking-wide">Incident Status Feed</h2>
+                    <p class="text-[11px] text-slate-500 mt-0.5">Live status updates from dispatchers.</p>
+                </div>
+                <button onclick="loadIncidents()" class="text-[11px] bg-slate-200 hover:bg-slate-300 text-slate-700 px-2 py-0.5 rounded font-semibold">
+                    <i class="fa-solid fa-rotate-right mr-1"></i>Refresh
+                </button>
+            </div>
+            <div id="mobile-status-list" class="space-y-2">
+                <div class="text-xs text-slate-500 py-3">Loading incident feed...</div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Native-style Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-50">
+        <div class="max-w-md mx-auto grid grid-cols-5 text-center text-[10px]">
+            <button onclick="switchTab('home')" class="nav-tab-btn py-2 text-red-700 font-bold flex flex-col items-center justify-center gap-0.5" data-tab="home">
+                <i class="fa-solid fa-house-chimney text-base"></i>
+                <span>Home / SOS</span>
+            </button>
+            <button onclick="switchTab('report')" class="nav-tab-btn py-2 text-slate-500 hover:text-slate-800 font-medium flex flex-col items-center justify-center gap-0.5" data-tab="report">
+                <i class="fa-solid fa-map-pin text-base"></i>
+                <span>Report</span>
+            </button>
+            <button onclick="switchTab('evac')" class="nav-tab-btn py-2 text-slate-500 hover:text-slate-800 font-medium flex flex-col items-center justify-center gap-0.5" data-tab="evac">
+                <i class="fa-solid fa-person-shelter text-base"></i>
+                <span>Shelters</span>
+            </button>
+            <button onclick="switchTab('advisories')" class="nav-tab-btn py-2 text-slate-500 hover:text-slate-800 font-medium flex flex-col items-center justify-center gap-0.5" data-tab="advisories">
+                <i class="fa-solid fa-triangle-exclamation text-base"></i>
+                <span>Advisories</span>
+            </button>
+            <button onclick="switchTab('status')" class="nav-tab-btn py-2 text-slate-500 hover:text-slate-800 font-medium flex flex-col items-center justify-center gap-0.5" data-tab="status">
+                <i class="fa-solid fa-clipboard-check text-base"></i>
+                <span>Status</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Toast Notification -->
+    <div id="m-toast" class="fixed top-14 inset-x-4 max-w-md mx-auto z-50 p-2.5 rounded text-xs font-semibold shadow transform -translate-y-20 opacity-0 transition-all duration-300 pointer-events-none"></div>
+
+    <!-- Scripts -->
+    <script src="assets/js/api-client.js"></script>
+    <script>
+        let incidents = [];
+        let advisories = [];
+        let evacCenters = [];
+        let barangays = [];
+        let riverStations = [];
+        let pinMap = null;
+        let pinMarker = null;
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            const target = document.getElementById('tab-' + tabId);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.classList.add('text-red-700', 'font-bold');
+                    btn.classList.remove('text-slate-500', 'font-medium');
+                } else {
+                    btn.classList.remove('text-red-700', 'font-bold');
+                    btn.classList.add('text-slate-500', 'font-medium');
+                }
+            });
+
+            if (tabId === 'report') {
+                setTimeout(() => {
+                    initPinMap();
+                }, 150);
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- HYBRID CATEGORY SELECTOR ---
+        function selectCategory(cat) {
+            document.querySelectorAll('.type-badge').forEach(b => {
+                if (b.dataset.cat === cat) {
+                    b.classList.add('selected');
+                } else {
+                    b.classList.remove('selected');
+                }
+            });
+
+            const catInput = document.getElementById('m-category-input');
+            if (cat === 'Other') {
+                catInput.value = '';
+                catInput.placeholder = 'Please specify custom hazard type...';
+                catInput.focus();
+            } else {
+                catInput.value = cat;
+            }
+        }
+
+        // --- MOBILE INTERACTIVE PIN MAP ---
+        function initPinMap() {
+            if (!pinMap) {
+                const defaultLat = 6.9300;
+                const defaultLng = 122.0750;
+
+                pinMap = L.map('mobile-pin-map').setView([defaultLat, defaultLng], 14);
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19,
+                    attribution: '&copy; OpenStreetMap contributors'
+                }).addTo(pinMap);
+
+                const pinIcon = L.divIcon({
+                    className: '',
+                    html: `<div class="map-marker-pin pin-critical"><i class="fa-solid fa-location-dot"></i></div>`,
+                    iconSize: [28, 28],
+                    iconAnchor: [14, 28]
+                });
+
+                pinMarker = L.marker([defaultLat, defaultLng], {
+                    draggable: true,
+                    icon: pinIcon
+                }).addTo(pinMap);
+
+                pinMarker.on('dragend', function(e) {
+                    const pos = e.target.getLatLng();
+                    updateCoordinates(pos.lat, pos.lng);
+                });
+
+                pinMap.on('click', function(e) {
+                    pinMarker.setLatLng(e.latlng);
+                    updateCoordinates(e.latlng.lat, e.latlng.lng);
+                });
+
+                updateCoordinates(defaultLat, defaultLng);
+            } else {
+                pinMap.invalidateSize();
+            }
+        }
+
+        function updateCoordinates(lat, lng) {
+            const formattedLat = parseFloat(lat).toFixed(6);
+            const formattedLng = parseFloat(lng).toFixed(6);
+
+            document.getElementById('m-lat').value = formattedLat;
+            document.getElementById('m-lng').value = formattedLng;
+            document.getElementById('lbl-pin-lat').textContent = formattedLat;
+            document.getElementById('lbl-pin-lng').textContent = formattedLng;
+        }
+
+        function detectUserLocation() {
+            if (!navigator.geolocation) {
+                showToast("Geolocation is not supported by your browser.", false);
+                return;
+            }
+
+            showToast("Acquiring GPS fix...", true);
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    const lat = pos.coords.latitude;
+                    const lng = pos.coords.longitude;
+                    if (pinMap && pinMarker) {
+                        pinMap.setView([lat, lng], 16);
+                        pinMarker.setLatLng([lat, lng]);
+                        updateCoordinates(lat, lng);
+                        showToast("📍 Pin set to your current GPS position!", true);
+                    }
+                },
+                (err) => {
+                    showToast("Could not access GPS. Please tap the map to set pin.", false);
+                },
+                { enableHighAccuracy: true, timeout: 8000 }
+            );
+        }
+
+        function showToast(msg, isSuccess = true) {
+            const toast = document.getElementById('m-toast');
+            toast.textContent = msg;
+            toast.className = `fixed top-14 inset-x-4 max-w-md mx-auto z-50 p-2.5 rounded text-xs font-semibold shadow transition-all duration-300 ${isSuccess ? 'bg-emerald-700 text-white' : 'bg-red-700 text-white'}`;
+            setTimeout(() => {
+                toast.classList.add('-translate-y-20', 'opacity-0');
+            }, 3500);
+        }
+
+        // --- RIVER BASIN TELEMETRY ---
+        async function loadRiverStations() {
+            const res = await SafeIkawAPI.getRiverStations();
+            if (res.success) {
+                riverStations = res.data;
+                const el = document.getElementById('mobile-river-list');
+                if (el) {
+                    el.innerHTML = riverStations.map(r => {
+                        const cur = parseFloat(r.current_level);
+                        const crit = parseFloat(r.critical_level);
+                        const alertLvl = parseFloat(r.alert_level);
+                        const isCrit = cur >= crit;
+                        const isAlert = cur >= alertLvl;
+
+                        let color = 'text-emerald-700 bg-emerald-50 border-emerald-200';
+                        let statusText = 'Normal Level';
+                        if (isCrit) {
+                            color = 'text-red-700 bg-red-50 border-red-300 font-bold';
+                            statusText = 'CRITICAL OVERFLOW';
+                        } else if (isAlert) {
+                            color = 'text-amber-800 bg-amber-50 border-amber-300 font-bold';
+                            statusText = 'ALERT - RISING';
+                        }
+
+                        return `
+                            <div class="p-2 rounded border ${color} flex items-center justify-between text-xs">
+                                <div>
+                                    <div class="font-bold text-slate-900">${r.name}</div>
+                                    <div class="text-[10px] text-slate-500">${r.river_basin} &bull; Alert: ${r.alert_level}m &bull; Crit: ${r.critical_level}m</div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-sm font-extrabold">${cur.toFixed(2)} m</div>
+                                    <div class="text-[9px] uppercase tracking-wider">${statusText} (${r.trend})</div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+        }
+
+        async function loadAdvisories() {
+            const res = await SafeIkawAPI.getAdvisories();
+            if (res.success) {
+                advisories = res.data;
+                const homeEl = document.getElementById('mobile-home-alerts');
+                const advEl = document.getElementById('mobile-advisories-list');
+
+                if (homeEl) {
+                    homeEl.innerHTML = advisories.slice(0, 2).map(a => `
+                        <div class="p-2.5 rounded border ${a.level === 'RED' ? 'bg-red-50 border-red-300 text-red-950' : 'bg-amber-50 border-amber-300 text-amber-950'}">
+                            <div class="flex items-center justify-between text-[10px] font-bold mb-1">
+                                <span class="px-1 py-0.5 rounded ${a.level === 'RED' ? 'bg-red-700 text-white' : 'bg-amber-700 text-white'}">${a.level} ADVISORY</span>
+                                <span class="text-slate-500">${a.created_at}</span>
+                            </div>
+                            <h4 class="font-bold text-xs">${a.title}</h4>
+                            <p class="text-[11px] mt-0.5 text-slate-700 leading-snug">${a.message}</p>
+                        </div>
+                    `).join('');
+                }
+
+                if (advEl) {
+                    advEl.innerHTML = advisories.map(a => `
+                        <div class="bg-white border ${a.level === 'RED' ? 'border-red-300' : 'border-amber-300'} rounded p-3 shadow-sm">
+                            <div class="flex items-center justify-between text-xs mb-1">
+                                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${a.level === 'RED' ? 'bg-red-700 text-white' : 'bg-amber-700 text-white'}">${a.level} WARNING</span>
+                                <span class="text-slate-500 text-[10px]">${a.created_at}</span>
+                            </div>
+                            <h3 class="font-bold text-xs text-slate-900">${a.title}</h3>
+                            <p class="text-xs text-slate-700 mt-1 leading-normal">${a.message}</p>
+                            <div class="mt-2 pt-1.5 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-500">
+                                <span>Affected: <strong>${a.barangays}</strong></span>
+                                <span class="font-mono">${a.issued_by}</span>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            }
+        }
+
+        async function loadResources() {
+            const res = await SafeIkawAPI.getResources('all');
+            if (res.success) {
+                evacCenters = res.data.evacuation_centers || [];
+                barangays = res.data.barangays || [];
+
+                const bSelect = document.getElementById('m-barangay');
+                if (bSelect) {
+                    bSelect.innerHTML = barangays.map(b => `<option value="${b.name}">${b.name}</option>`).join('');
+                }
+
+                const evacEl = document.getElementById('mobile-evac-list');
+                if (evacEl) {
+                    evacEl.innerHTML = evacCenters.map(ec => {
+                        const pct = Math.round((parseInt(ec.current_occupancy) / parseInt(ec.capacity)) * 100);
+                        const isFull = pct >= 90;
+                        return `
+                            <div class="bg-white border border-slate-200 rounded p-3 shadow-sm">
+                                <div class="flex items-start justify-between">
+                                    <div>
+                                        <h3 class="font-bold text-xs text-slate-900">${ec.name}</h3>
+                                        <p class="text-[11px] text-slate-500 mt-0.5"><i class="fa-solid fa-map-pin mr-1 text-slate-400"></i>Barangay ${ec.barangay}</p>
+                                    </div>
+                                    <span class="text-[10px] px-1.5 py-0.5 rounded font-bold ${isFull ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-800'}">
+                                        ${ec.status}
+                                    </span>
+                                </div>
+                                <div class="mt-2">
+                                    <div class="flex justify-between text-[11px] text-slate-600 mb-1">
+                                        <span>Capacity: <strong>${ec.current_occupancy}</strong> / ${ec.capacity}</span>
+                                        <span class="font-semibold">${pct}%</span>
+                                    </div>
+                                    <div class="w-full bg-slate-100 rounded h-1.5 overflow-hidden">
+                                        <div class="${isFull ? 'bg-red-600' : 'bg-emerald-600'} h-full" style="width: ${pct}%"></div>
+                                    </div>
+                                </div>
+                                <div class="mt-2 pt-1.5 border-t border-slate-100 flex flex-wrap gap-1">
+                                    ${(ec.facilities || '').split(',').map(f => `<span class="text-[9px] bg-slate-100 text-slate-600 px-1 py-0.5 rounded">${f.trim()}</span>`).join('')}
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+        }
+
+        async function loadIncidents() {
+            const res = await SafeIkawAPI.getIncidents();
+            if (res.success) {
+                incidents = res.data;
+                const statusEl = document.getElementById('mobile-status-list');
+                if (statusEl) {
+                    statusEl.innerHTML = incidents.map(inc => {
+                        let badge = 'bg-slate-100 text-slate-700';
+                        if (inc.status === 'Verified') badge = 'bg-amber-100 text-amber-800 font-bold';
+                        if (inc.status === 'Dispatched') badge = 'bg-blue-100 text-blue-800 font-bold';
+                        if (inc.status === 'Resolved') badge = 'bg-emerald-100 text-emerald-800 font-bold';
+
+                        return `
+                            <div class="bg-white border border-slate-200 rounded p-3 shadow-sm">
+                                <div class="flex items-start justify-between">
+                                    <div>
+                                        <span class="text-[10px] font-mono text-slate-400">${inc.id} &bull; ${inc.category}</span>
+                                        <h3 class="font-bold text-xs text-slate-900 mt-0.5">${inc.title}</h3>
+                                    </div>
+                                    <span class="text-[10px] px-1.5 py-0.5 rounded ${badge}">${inc.status}</span>
+                                </div>
+                                <p class="text-xs text-slate-600 mt-1"><i class="fa-solid fa-location-dot text-red-500 mr-1"></i>${inc.barangay} - ${inc.address}</p>
+                                <div class="text-[10px] font-mono text-slate-400 mt-0.5">GPS: ${parseFloat(inc.lat).toFixed(4)}, ${parseFloat(inc.lng).toFixed(4)}</div>
+                                ${parseInt(inc.stranded_count) > 0 ? `<p class="text-xs text-red-700 font-semibold mt-1">Stranded: ${inc.stranded_count} pax</p>` : ''}
+                                ${inc.assigned_unit_name ? `
+                                    <div class="mt-2 bg-blue-50 border border-blue-200 text-blue-900 p-1.5 rounded text-xs flex items-center gap-1.5">
+                                        <i class="fa-solid fa-truck-medical text-blue-600"></i>
+                                        <span>Unit Assigned: <strong>${inc.assigned_unit_name}</strong></span>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+        }
+
+        // Form Submission with Hybrid Category and Pinned Geotag
+        document.getElementById('mobile-report-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData();
+            formData.append('title', document.getElementById('m-title').value);
+            formData.append('category', document.getElementById('m-category-input').value);
+            formData.append('severity', document.getElementById('m-severity').value);
+            formData.append('barangay', document.getElementById('m-barangay').value);
+            formData.append('address', document.getElementById('m-address').value);
+            formData.append('lat', document.getElementById('m-lat').value);
+            formData.append('lng', document.getElementById('m-lng').value);
+            formData.append('stranded_count', document.getElementById('m-stranded').value);
+            formData.append('water_level', document.getElementById('m-water').value);
+            formData.append('reporter_name', document.getElementById('m-reporter-name').value);
+            formData.append('reporter_phone', document.getElementById('m-reporter-phone').value);
+            formData.append('notes', document.getElementById('m-notes').value);
+
+            const photoInput = document.getElementById('m-photo');
+            if (photoInput.files.length > 0) {
+                formData.append('photo', photoInput.files[0]);
+            }
+
+            const res = await SafeIkawAPI.createIncident(formData);
+            if (res.success) {
+                showToast(`Report pinned & logged as #${res.incident_id}!`, true);
+                e.target.reset();
+                selectCategory('Flash Flood');
+                await loadIncidents();
+                switchTab('status');
+            } else {
+                showToast(res.error || 'Failed to submit report', false);
+            }
+        });
+
+        // 1-Tap SOS Button
+        document.getElementById('btn-trigger-sos').addEventListener('click', async () => {
+            if (confirm("EMERGENCY BEACON CONFIRMATION:\n\nTransmit immediate SOS distress call with your GPS coordinates to CDRRMO Operations Center?")) {
+                let userLat = 6.9380;
+                let userLng = 122.0780;
+
+                if (navigator.geolocation) {
+                    try {
+                        const position = await new Promise((resolve, reject) => {
+                            navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 3000 });
+                        });
+                        userLat = position.coords.latitude;
+                        userLng = position.coords.longitude;
+                    } catch (e) {}
+                }
+
+                const res = await SafeIkawAPI.createIncident({
+                    title: 'CRITICAL SOS: Emergency Citizen Beacon (Tumaga Sector)',
+                    category: 'Trapped Individuals',
+                    severity: 'Critical',
+                    barangay: 'Tumaga',
+                    address: 'Vicinity of GPS fix coordinates',
+                    lat: userLat,
+                    lng: userLng,
+                    reporter_name: 'Resident (Mobile SOS)',
+                    reporter_phone: '0917-SOS-USER',
+                    stranded_count: 1,
+                    water_level: 'Immediate Assistance Requested',
+                    notes: 'Emergency 1-Tap SOS distress beacon triggered from SafeIkaw Citizen client.'
+                });
+
+                if (res.success) {
+                    showToast('🚨 SOS Beacon successfully transmitted to CDRRMO CAD!', false);
+                    await loadIncidents();
+                    switchTab('status');
+                }
+            }
+        });
+
+        // Init
+        window.addEventListener('DOMContentLoaded', async () => {
+            await Promise.all([
+                loadRiverStations(),
+                loadAdvisories(),
+                loadResources(),
+                loadIncidents()
+            ]);
+            setInterval(async () => {
+                await Promise.all([loadRiverStations(), loadAdvisories(), loadIncidents()]);
+            }, 8000);
+        });
+    </script>
+</body>
+</html>
