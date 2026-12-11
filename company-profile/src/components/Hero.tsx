@@ -98,7 +98,7 @@ export function Hero({ ready, onNavigate }: { ready: boolean; onNavigate: (href:
             </div>
           </div>
 
-          <h1 className="mt-7 font-display text-5xl sm:text-6xl xl:text-[5rem] font-extrabold uppercase leading-[0.94] tracking-tight text-ink">
+          <h1 className="mt-7 font-display text-4xl sm:text-6xl xl:text-[5rem] font-extrabold uppercase leading-[0.94] tracking-tight text-ink">
             <span className="block overflow-hidden">
               <span className="hero-line block">FASTER RESCUE.</span>
             </span>
@@ -112,14 +112,14 @@ export function Hero({ ready, onNavigate }: { ready: boolean; onNavigate: (href:
             rescue dispatch connecting Philippine LGUs and citizens.
           </p>
 
-          <div className="hero-stagger mt-9 flex flex-wrap gap-0 border border-hairline w-fit">
+          <div className="hero-stagger mt-9 flex flex-col sm:flex-row gap-0 border border-hairline w-full sm:w-fit">
             <a
               href="#solutions"
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate('#solutions');
               }}
-              className="btn-sharp flex items-center gap-2 bg-signal px-6 py-4 font-mono text-xs font-semibold uppercase tracking-widest text-paper hover:bg-paper hover:text-obsidian"
+              className="btn-sharp flex items-center justify-center gap-2 bg-signal px-6 py-4 font-mono text-xs font-semibold uppercase tracking-widest text-paper hover:bg-paper hover:text-obsidian"
             >
               <span>Explore Platform</span>
               <ArrowDown className="h-4 w-4" />
@@ -129,7 +129,7 @@ export function Hero({ ready, onNavigate }: { ready: boolean; onNavigate: (href:
                 href={LIVE_COMMAND_URL}
                 target="_blank"
                 rel="noreferrer"
-                className="btn-sharp flex items-center gap-2 border-l border-hairline bg-obsidian/85 px-6 py-4 font-mono text-xs font-semibold uppercase tracking-widest text-ink hover:bg-paper hover:text-obsidian"
+                className="btn-sharp flex items-center justify-center gap-2 border-t sm:border-t-0 sm:border-l border-hairline bg-obsidian/85 px-6 py-4 font-mono text-xs font-semibold uppercase tracking-widest text-ink hover:bg-paper hover:text-obsidian"
               >
                 <span>Open Live Pilot</span>
                 <ArrowUpRight className="h-4 w-4" />
@@ -141,7 +141,7 @@ export function Hero({ ready, onNavigate }: { ready: boolean; onNavigate: (href:
                   e.preventDefault();
                   onNavigate('#contact');
                 }}
-                className="btn-sharp flex items-center gap-2 border-l border-hairline bg-obsidian/85 px-6 py-4 font-mono text-xs font-semibold uppercase tracking-widest text-ink hover:bg-paper hover:text-obsidian"
+                className="btn-sharp flex items-center justify-center gap-2 border-t sm:border-t-0 sm:border-l border-hairline bg-obsidian/85 px-6 py-4 font-mono text-xs font-semibold uppercase tracking-widest text-ink hover:bg-paper hover:text-obsidian"
               >
                 <span>Request Live Demo</span>
                 <ArrowUpRight className="h-4 w-4" />
