@@ -131,7 +131,7 @@ export function Hero({ ready, onNavigate }: { ready: boolean; onNavigate: (href:
                 rel="noreferrer"
                 className="btn-sharp flex items-center justify-center gap-2 border-t sm:border-t-0 sm:border-l border-hairline bg-obsidian/85 px-6 py-4 font-mono text-xs font-semibold uppercase tracking-widest text-ink hover:bg-paper hover:text-obsidian"
               >
-                <span>Open Live Pilot</span>
+                <span>Launch Prototype</span>
                 <ArrowUpRight className="h-4 w-4" />
               </a>
             ) : (
