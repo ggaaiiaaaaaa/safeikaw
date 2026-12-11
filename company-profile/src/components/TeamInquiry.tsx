@@ -6,19 +6,19 @@ const TEAM_MEMBERS = [
   {
     index: '01',
     name: 'Mathew Payopelin',
-    role: 'Backend, Database & CAD Architecture',
+    role: 'Support / Frontend (Wireframing & User Flows)',
     org: 'BS Computer Science — WMSU',
   },
   {
     index: '02',
     name: 'Kitt Harley Sy',
-    role: 'Command Console & Citizen Web App',
+    role: 'UI/UX + Frontend Dev (Prototyping & Front-End)',
     org: 'BS Computer Science — WMSU',
   },
   {
     index: '03',
     name: 'Rhon James Barcelona',
-    role: 'DRRM Coordination & Pilot Testing',
+    role: 'Project Manager (Project Management)',
     org: 'BS Computer Science — WMSU',
   },
 ];
