@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight, ArrowDown } from 'lucide-react';
+import { LIVE_COMMAND_URL } from '../config';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -123,15 +124,29 @@ export function Hero({ ready, onNavigate }: { ready: boolean; onNavigate: (href:
               <span>Explore Platform</span>
               <ArrowDown className="h-4 w-4" />
             </a>
-            <a
-              href="http://localhost/safeikaw/"
-              target="_blank"
-              rel="noreferrer"
-              className="btn-sharp flex items-center gap-2 border-l border-hairline bg-obsidian/85 px-6 py-4 font-mono text-xs font-semibold uppercase tracking-widest text-ink hover:bg-paper hover:text-obsidian"
-            >
-              <span>Open Live Pilot</span>
-              <ArrowUpRight className="h-4 w-4" />
-            </a>
+            {LIVE_COMMAND_URL ? (
+              <a
+                href={LIVE_COMMAND_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="btn-sharp flex items-center gap-2 border-l border-hairline bg-obsidian/85 px-6 py-4 font-mono text-xs font-semibold uppercase tracking-widest text-ink hover:bg-paper hover:text-obsidian"
+              >
+                <span>Open Live Pilot</span>
+                <ArrowUpRight className="h-4 w-4" />
+              </a>
+            ) : (
+              <a
+                href="#contact"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate('#contact');
+                }}
+                className="btn-sharp flex items-center gap-2 border-l border-hairline bg-obsidian/85 px-6 py-4 font-mono text-xs font-semibold uppercase tracking-widest text-ink hover:bg-paper hover:text-obsidian"
+              >
+                <span>Request Live Demo</span>
+                <ArrowUpRight className="h-4 w-4" />
+              </a>
+            )}
           </div>
         </div>
 

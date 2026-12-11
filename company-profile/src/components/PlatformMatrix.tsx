@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ArrowUpRight, RotateCcw } from 'lucide-react';
+import { LIVE_COMMAND_URL, LIVE_CITIZEN_URL } from '../config';
 
 type SolutionKey = 'command' | 'citizen' | 'shelters';
 type AlertTier = 'RED' | 'ORANGE' | 'YELLOW';
@@ -39,8 +40,8 @@ const SOLUTIONS: Record<
       'One-click report verification and Search & Rescue assignment',
       'Official Red, Orange, and Yellow public alert broadcaster',
     ],
-    link: 'http://localhost/safeikaw/',
-    linkText: 'Open Command Console',
+    link: LIVE_COMMAND_URL,
+    linkText: LIVE_COMMAND_URL ? 'Open Command Console' : 'Request Console Demo',
   },
   citizen: {
     index: 'B',
@@ -56,8 +57,8 @@ const SOLUTIONS: Record<
       'Structured incident reporting with water level and photo upload',
       'Live status tracker following response from report to rescue',
     ],
-    link: 'http://localhost/safeikaw/mobile.html',
-    linkText: 'Open Citizen App',
+    link: LIVE_CITIZEN_URL,
+    linkText: LIVE_CITIZEN_URL ? 'Open Citizen App' : 'Request Mobile App Demo',
   },
   shelters: {
     index: 'C',
@@ -73,8 +74,8 @@ const SOLUTIONS: Record<
       'Verified official advisories pushed directly to citizen devices',
       'Centralized barangay DRRM committee contact directory',
     ],
-    link: 'http://localhost/safeikaw/',
-    linkText: 'View Live Pilot',
+    link: LIVE_COMMAND_URL,
+    linkText: LIVE_COMMAND_URL ? 'View Live Pilot' : 'Request LGU Pilot Demo',
   },
 };
 
@@ -240,9 +241,9 @@ export function PlatformMatrix() {
 
             <div className="mt-8">
               <a
-                href={current.link}
-                target="_blank"
-                rel="noreferrer"
+                href={current.link || '#contact'}
+                target={current.link ? '_blank' : undefined}
+                rel={current.link ? 'noreferrer' : undefined}
                 className="btn-sharp inline-flex items-center gap-2 bg-signal px-6 py-4 font-mono text-xs font-semibold uppercase tracking-widest text-paper hover:bg-paper hover:text-obsidian"
               >
                 <span>{current.linkText}</span>

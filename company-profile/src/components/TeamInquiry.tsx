@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from 'react';
-import { CheckSquare, ArrowUpRight } from 'lucide-react';
+import { CheckSquare, ArrowUpRight, Mail } from 'lucide-react';
+import { FORM_ENDPOINT, CONTACT_EMAIL } from '../config';
 
 const TEAM_MEMBERS = [
   {
     index: '01',
-    name: 'Matthew Payopelin',
+    name: 'Mathew Payopelin',
     role: 'Backend, Database & CAD Architecture',
     org: 'BS Computer Science — WMSU',
   },
@@ -25,6 +26,8 @@ const TEAM_MEMBERS = [
 export function TeamInquiry() {
   const [activeMember, setActiveMember] = useState(0);
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [deliveredRemotely, setDeliveredRemotely] = useState(false);
   const [error, setError] = useState('');
   const [form, setForm] = useState({
     name: '',
@@ -34,13 +37,41 @@ export function TeamInquiry() {
     message: '',
   });
 
-  const handleSubmit = (e: FormEvent) => {
+  const buildMailtoHref = () => {
+    const subject = encodeURIComponent(
+      `[SafeIkaw ${form.inquiryType}] ${form.organization} — ${form.name}`
+    );
+    const body = encodeURIComponent(
+      `Name: ${form.name}\nLGU / Organization: ${form.organization}\nEmail: ${form.email}\nInquiry Type: ${form.inquiryType}\n\nNotes:\n${form.message || '(None)'}`
+    );
+    return `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!form.name.trim() || !form.organization.trim() || !form.email.includes('@')) {
       setError('Please enter your name, LGU/organization, and a valid email address.');
       return;
     }
     setError('');
+    setSubmitting(true);
+    let remoteOk = false;
+
+    if (FORM_ENDPOINT) {
+      try {
+        const res = await fetch(FORM_ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(form),
+        });
+        remoteOk = res.ok;
+      } catch {
+        remoteOk = false;
+      }
+    }
+
+    setDeliveredRemotely(remoteOk);
+    setSubmitting(false);
     setSubmitted(true);
   };
 
@@ -100,8 +131,22 @@ export function TeamInquiry() {
               </h3>
               <p className="mt-4 text-sm leading-relaxed text-muted">
                 Schedule a live walkthrough of the CDRRMO Command Console and Citizen
-                Mobile Web App for your municipality.
+                Mobile Web App for your municipality. Start with a focused 2–3 barangay
+                pilot before city-wide rollout.
               </p>
+
+              <div className="mt-6 border border-hairline bg-obsidian/70 p-4 space-y-2">
+                <div className="font-mono text-[10px] uppercase tracking-widest text-signal">
+                  LGU SAAS MODEL // CITIZEN ACCESS FREE
+                </div>
+                <div className="font-display text-lg font-bold text-ink">
+                  &#8369;10,000 / month per LGU
+                </div>
+                <p className="text-xs text-muted">
+                  Includes CDRRMO dispatch console, barangay dashboards, localized alerts,
+                  and onboarding support. Free mobile web access for all residents.
+                </p>
+              </div>
             </div>
 
             <div className="mt-8 space-y-2 border-t border-hairline pt-6 font-mono text-xs uppercase tracking-wider text-muted">
@@ -125,25 +170,40 @@ export function TeamInquiry() {
                   Thank you, {form.name}.
                 </h4>
                 <p className="mt-2 text-sm text-muted">
-                  Your request for <span className="text-ink">{form.organization}</span> ({form.inquiryType}) has been recorded. We will reach out via{' '}
-                  <span className="text-ink">{form.email}</span>.
+                  Your request for <span className="text-ink">{form.organization}</span> ({form.inquiryType}) has been{' '}
+                  {deliveredRemotely
+                    ? 'sent to the SafeIkaw team.'
+                    : 'prepared. Click below to send directly via your email client if not yet submitted.'}{' '}
+                  We will reply to <span className="text-ink">{form.email}</span>.
                 </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSubmitted(false);
-                    setForm({
-                      name: '',
-                      organization: '',
-                      email: '',
-                      inquiryType: 'LGU Pilot Deployment',
-                      message: '',
-                    });
-                  }}
-                  className="mt-6 border border-hairline bg-obsidian px-5 py-3 font-mono text-xs uppercase tracking-widest text-ink hover:bg-paper hover:text-obsidian transition-colors"
-                >
-                  Submit Another
-                </button>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  {!deliveredRemotely && (
+                    <a
+                      href={buildMailtoHref()}
+                      className="btn-sharp inline-flex items-center gap-2 bg-signal px-5 py-3 font-mono text-xs font-semibold uppercase tracking-widest text-paper hover:bg-paper hover:text-obsidian"
+                    >
+                      <Mail className="h-4 w-4" />
+                      <span>Send via Email</span>
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSubmitted(false);
+                      setDeliveredRemotely(false);
+                      setForm({
+                        name: '',
+                        organization: '',
+                        email: '',
+                        inquiryType: 'LGU Pilot Deployment',
+                        message: '',
+                      });
+                    }}
+                    className="border border-hairline bg-obsidian px-5 py-3 font-mono text-xs uppercase tracking-widest text-ink hover:bg-paper hover:text-obsidian transition-colors"
+                  >
+                    Submit Another
+                  </button>
+                </div>
               </div>
             ) : (
               <form onSubmit={handleSubmit} noValidate className="space-y-4">
@@ -250,9 +310,10 @@ export function TeamInquiry() {
 
                 <button
                   type="submit"
-                  className="btn-sharp inline-flex items-center gap-2 bg-signal px-7 py-4 font-mono text-xs font-semibold uppercase tracking-widest text-paper hover:bg-paper hover:text-obsidian"
+                  disabled={submitting}
+                  className="btn-sharp inline-flex items-center gap-2 bg-signal px-7 py-4 font-mono text-xs font-semibold uppercase tracking-widest text-paper hover:bg-paper hover:text-obsidian disabled:opacity-60"
                 >
-                  <span>Request LGU Demo</span>
+                  <span>{submitting ? 'Submitting...' : 'Request LGU Demo'}</span>
                   <ArrowUpRight className="h-4 w-4" />
                 </button>
               </form>

@@ -48,6 +48,27 @@ export function OriginSection() {
                   </p>
                 </div>
               </div>
+
+              {/* Competitive Differentiation Strip */}
+              <div className="mt-4 border border-hairlineLight bg-paperAlt p-4">
+                <div className="font-mono text-[10px] uppercase tracking-widest text-signal">
+                  WHY SAFEIKAW // VS. LEGACY HOTLINES &amp; APPS
+                </div>
+                <div className="mt-2.5 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-neutral-700">
+                  <div>
+                    <span className="font-bold text-obsidian">Barangay-to-City Sync:</span>{' '}
+                    Unlike standalone city apps, BDRRMCs and CDRRMO share one live triage queue.
+                  </div>
+                  <div>
+                    <span className="font-bold text-obsidian">GPS + Photo Proof:</span>{' '}
+                    Eliminates verbal location guesswork on 911 calls and unverified social posts.
+                  </div>
+                  <div>
+                    <span className="font-bold text-obsidian">Transparent Tracking:</span>{' '}
+                    Citizens see real-time verification, unit dispatch, and resolution updates.
+                  </div>
+                </div>
+              </div>
             </div>
 
             <div className="reveal-item mt-8 grid grid-cols-3 border border-hairlineLight bg-paperAlt divide-x divide-hairlineLight">

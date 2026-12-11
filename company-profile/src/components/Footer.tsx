@@ -1,4 +1,5 @@
 import { ArrowUpRight } from 'lucide-react';
+import { LIVE_COMMAND_URL, LIVE_CITIZEN_URL } from '../config';
 
 export function Footer({ onNavigate }: { onNavigate: (href: string) => void }) {
   return (
@@ -25,9 +26,17 @@ export function Footer({ onNavigate }: { onNavigate: (href: string) => void }) {
             <ul className="space-y-3 font-mono text-xs uppercase tracking-wider">
               <li>
                 <a
-                  href="http://localhost/safeikaw/"
-                  target="_blank"
-                  rel="noreferrer"
+                  href={LIVE_COMMAND_URL || '#contact'}
+                  target={LIVE_COMMAND_URL ? '_blank' : undefined}
+                  rel={LIVE_COMMAND_URL ? 'noreferrer' : undefined}
+                  onClick={
+                    LIVE_COMMAND_URL
+                      ? undefined
+                      : (e) => {
+                          e.preventDefault();
+                          onNavigate('#contact');
+                        }
+                  }
                   className="inline-flex items-center gap-1.5 text-ink hover:text-signal transition-colors"
                 >
                   <span>Command Console</span>
@@ -36,9 +45,17 @@ export function Footer({ onNavigate }: { onNavigate: (href: string) => void }) {
               </li>
               <li>
                 <a
-                  href="http://localhost/safeikaw/mobile.html"
-                  target="_blank"
-                  rel="noreferrer"
+                  href={LIVE_CITIZEN_URL || '#contact'}
+                  target={LIVE_CITIZEN_URL ? '_blank' : undefined}
+                  rel={LIVE_CITIZEN_URL ? 'noreferrer' : undefined}
+                  onClick={
+                    LIVE_CITIZEN_URL
+                      ? undefined
+                      : (e) => {
+                          e.preventDefault();
+                          onNavigate('#contact');
+                        }
+                  }
                   className="inline-flex items-center gap-1.5 text-ink hover:text-signal transition-colors"
                 >
                   <span>Citizen Mobile App</span>
