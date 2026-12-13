@@ -1,33 +1,9 @@
 import { useState, type FormEvent } from 'react';
-import { CheckSquare, ArrowUpRight, Mail } from 'lucide-react';
+import { CheckSquare, ArrowUpRight, Mail, Copy, Check } from 'lucide-react';
 import { FORM_ENDPOINT, CONTACT_EMAIL } from '../config';
 
-const TEAM_MEMBERS = [
-  {
-    index: '01',
-    name: 'Mathew Payopelin',
-    role: 'Support / Frontend (Wireframing & User Flows)',
-    org: 'BS Computer Science — WMSU',
-    photo: './images/team/mathew.jpg',
-  },
-  {
-    index: '02',
-    name: 'Kitt Harley Sy',
-    role: 'UI/UX + Frontend Dev (Prototyping & Front-End)',
-    org: 'BS Computer Science — WMSU',
-    photo: './images/team/kitt.jpg',
-  },
-  {
-    index: '03',
-    name: 'Rhon James Barcelona',
-    role: 'Project Manager (Project Management)',
-    org: 'BS Computer Science — WMSU',
-    photo: './images/team/rhon.jpg',
-  },
-];
-
 export function TeamInquiry() {
-  const [activeMember, setActiveMember] = useState(0);
+  const [copied, setCopied] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [deliveredRemotely, setDeliveredRemotely] = useState(false);
@@ -36,16 +12,26 @@ export function TeamInquiry() {
     name: '',
     organization: '',
     email: '',
-    inquiryType: 'LGU Pilot Deployment',
+    inquiryType: '2–3 Barangay Pilot',
     message: '',
   });
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(CONTACT_EMAIL);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard blocked
+    }
+  };
 
   const buildMailtoHref = () => {
     const subject = encodeURIComponent(
       `[SafeIkaw ${form.inquiryType}] ${form.organization} — ${form.name}`
     );
     const body = encodeURIComponent(
-      `Name: ${form.name}\nLGU / Organization: ${form.organization}\nEmail: ${form.email}\nInquiry Type: ${form.inquiryType}\n\nNotes:\n${form.message || '(None)'}`
+      `Name: ${form.name}\nLGU / Organization: ${form.organization}\nEmail: ${form.email}\nInquiry: ${form.inquiryType}\n\nMessage:\n${form.message || '(None)'}`
     );
     return `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
   };
@@ -79,260 +65,254 @@ export function TeamInquiry() {
   };
 
   return (
-    <section id="team" className="bg-obsidian text-ink min-h-[calc(100vh-4rem)] flex flex-col">
-      <div className="mx-auto max-w-[1440px] w-full flex-1 flex flex-col">
-        {/* 04 / Team Header */}
-        <div className="p-6 md:p-10 border-b border-hairline">
-          <div className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-signal">
-            04 / LEADERSHIP &amp; TEAM
-          </div>
-          <h2 className="mt-3 font-display text-4xl md:text-5xl font-extrabold uppercase leading-[0.95] tracking-tight">
-            ENGINEERED BY WMSU BUILDERS.
-          </h2>
-        </div>
-
-        {/* Interactive Team Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 border-b border-hairline divide-y md:divide-y-0 md:divide-x divide-hairline">
-          {TEAM_MEMBERS.map((member, idx) => {
-            const isSelected = activeMember === idx;
-            return (
-              <button
-                key={member.index}
-                type="button"
-                onClick={() => setActiveMember(idx)}
-                className={`p-6 md:p-8 text-left transition-colors ${
-                  isSelected ? 'bg-charcoal' : 'bg-obsidian hover:bg-charcoal/60'
-                }`}
+    <>
+      {/* 07 / OUR OUTLOOK (Full-Width Signal Accent Banner) */}
+      <section className="bg-signal text-paper border-b border-hairline">
+        <div className="mx-auto max-w-[1440px] px-4 md:px-8 py-14 md:py-20">
+          <div className="max-w-2xl space-y-4 reveal-item">
+            <div className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-paper/80">
+              07 / OUR OUTLOOK
+            </div>
+            <h2 className="font-display text-3xl md:text-5xl font-extrabold leading-tight tracking-tight">
+              A safer, more resilient future for LGUs.
+            </h2>
+            <p className="text-base leading-relaxed text-paper/90">
+              Start with a focused 2–3 flood-prone barangay pilot before citywide rollout.
+              Free mobile access for residents; ₱10,000/month SaaS per LGU.
+            </p>
+            <div className="pt-2">
+              <a
+                href="#contact"
+                className="inline-flex items-center gap-2 bg-obsidian px-6 py-3.5 font-mono text-xs font-semibold uppercase tracking-widest text-paper hover:bg-paper hover:text-obsidian transition-colors"
               >
-                <div className="flex items-center justify-between font-mono text-xs text-signal uppercase tracking-widest mb-4">
-                  <span>MEMBER // {member.index}</span>
-                  <span
-                    className={`h-2 w-2 ${isSelected ? 'bg-signal' : 'bg-hairline'}`}
-                  />
-                </div>
-                <div className="flex items-center gap-4">
-                  <img
-                    src={member.photo}
-                    alt={member.name}
-                    className="h-20 w-20 shrink-0 object-cover object-top border border-hairline bg-obsidian"
-                  />
-                  <div>
-                    <h3 className="font-display text-xl font-bold uppercase text-ink">
-                      {member.name}
-                    </h3>
-                    <div className="mt-1 text-sm text-ink/90">{member.role}</div>
-                  </div>
-                </div>
-                <div className="mt-4 pt-3 border-t border-hairline font-mono text-[11px] uppercase tracking-wider text-muted">
-                  {member.org}
-                </div>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* 05 / Partner With Us */}
-        <div id="contact" className="grid grid-cols-1 lg:grid-cols-12 flex-1">
-          <div className="lg:col-span-5 p-6 md:p-10 lg:p-12 border-b lg:border-b-0 lg:border-r border-hairline bg-charcoal flex flex-col justify-between">
-            <div>
-              <div className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-signal">
-                05 / PARTNER WITH US
-              </div>
-              <h3 className="mt-3 font-display text-3xl md:text-4xl font-extrabold uppercase leading-tight">
-                DEPLOY SAFEIKAW IN YOUR LGU.
-              </h3>
-              <p className="mt-4 text-sm leading-relaxed text-muted">
-                Schedule a live walkthrough of the CDRRMO Command Console and Citizen
-                Mobile Web App for your municipality. Start with a focused 2–3 barangay
-                pilot before city-wide rollout.
-              </p>
-
-              <div className="mt-6 border border-hairline bg-obsidian/70 p-4 space-y-2">
-                <div className="font-mono text-[10px] uppercase tracking-widest text-signal">
-                  LGU SAAS MODEL // CITIZEN ACCESS FREE
-                </div>
-                <div className="font-display text-lg font-bold text-ink">
-                  &#8369;10,000 / month per LGU
-                </div>
-                <p className="text-xs text-muted">
-                  Includes CDRRMO dispatch console, barangay dashboards, localized alerts,
-                  and onboarding support. Free mobile web access for all residents.
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-8 space-y-2 border-t border-hairline pt-6 font-mono text-xs uppercase tracking-wider text-muted">
-              <div>
-                PILOT PARTNER: <span className="text-ink">ZAMBOANGA CITY CDRRMO</span>
-              </div>
-              <div>
-                INSTITUTION: <span className="text-ink">WESTERN MINDANAO STATE UNIV.</span>
-              </div>
+                <span>Schedule a pilot demo</span>
+                <ArrowUpRight className="h-4 w-4" />
+              </a>
             </div>
           </div>
+        </div>
+      </section>
 
-          <div className="lg:col-span-7 p-6 md:p-10 lg:p-12 flex flex-col justify-center">
-            {submitted ? (
-              <div className="border border-verified bg-charcoal p-8">
-                <div className="flex items-center gap-3 text-verified font-mono text-xs uppercase tracking-widest">
-                  <CheckSquare className="h-5 w-5" />
-                  <span>INQUIRY LOGGED</span>
+      {/* 08 / CONTACT */}
+      <section id="contact" className="bg-paper text-obsidian">
+        <div className="mx-auto max-w-[1440px] px-4 md:px-8 py-16 md:py-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+            {/* Left Info Column */}
+            <div className="lg:col-span-5 space-y-6 reveal-item">
+              <div>
+                <div className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-signal">
+                  08 / CONTACT
                 </div>
-                <h4 className="mt-4 font-display text-2xl font-bold uppercase text-ink">
-                  Thank you, {form.name}.
-                </h4>
-                <p className="mt-2 text-sm text-muted">
-                  Your request for <span className="text-ink">{form.organization}</span> ({form.inquiryType}) has been{' '}
-                  {deliveredRemotely
-                    ? 'sent to the SafeIkaw team.'
-                    : 'prepared. Click below to send directly via your email client if not yet submitted.'}{' '}
-                  We will reply to <span className="text-ink">{form.email}</span>.
+                <h2 className="mt-3 font-display text-4xl md:text-5xl font-extrabold tracking-tight">
+                  Let&apos;s talk.
+                </h2>
+                <p className="mt-3 text-base text-neutral-700">
+                  Book a walkthrough of the 7-role CDRRMO Command Console, Barangay Dashboard,
+                  and Citizen Mobile PWA for your municipality.
                 </p>
-                <div className="mt-6 flex flex-wrap gap-3">
-                  {!deliveredRemotely && (
+              </div>
+
+              <div className="divide-y divide-hairlineLight border-y border-hairlineLight">
+                <div className="py-4 flex items-center justify-between gap-3">
+                  <div>
+                    <div className="font-mono text-[10px] uppercase tracking-widest text-neutral-500">
+                      EMAIL
+                    </div>
                     <a
-                      href={buildMailtoHref()}
-                      className="btn-sharp inline-flex items-center gap-2 bg-signal px-5 py-3 font-mono text-xs font-semibold uppercase tracking-widest text-paper hover:bg-paper hover:text-obsidian"
+                      href={`mailto:${CONTACT_EMAIL}`}
+                      className="text-sm font-semibold text-obsidian hover:text-signal underline underline-offset-4"
                     >
-                      <Mail className="h-4 w-4" />
-                      <span>Send via Email</span>
+                      {CONTACT_EMAIL}
                     </a>
-                  )}
+                  </div>
                   <button
                     type="button"
-                    onClick={() => {
-                      setSubmitted(false);
-                      setDeliveredRemotely(false);
-                      setForm({
-                        name: '',
-                        organization: '',
-                        email: '',
-                        inquiryType: 'LGU Pilot Deployment',
-                        message: '',
-                      });
-                    }}
-                    className="border border-hairline bg-obsidian px-5 py-3 font-mono text-xs uppercase tracking-widest text-ink hover:bg-paper hover:text-obsidian transition-colors"
+                    onClick={handleCopyEmail}
+                    className="inline-flex items-center gap-1.5 border border-hairlineLight bg-paperAlt px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-obsidian hover:bg-obsidian hover:text-paper transition-colors"
                   >
-                    Submit Another
+                    {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                    <span>{copied ? 'Copied' : 'Copy'}</span>
                   </button>
                 </div>
+
+                <div className="py-4">
+                  <div className="font-mono text-[10px] uppercase tracking-widest text-neutral-500">
+                    INSTITUTION
+                  </div>
+                  <div className="text-sm text-neutral-800 mt-0.5">
+                    Western Mindanao State University, Zamboanga City, Philippines
+                  </div>
+                </div>
+
+                <div className="py-4">
+                  <div className="font-mono text-[10px] uppercase tracking-widest text-neutral-500">
+                    PILOT MODEL
+                  </div>
+                  <div className="text-sm text-neutral-800 mt-0.5">
+                    2–3 Barangay Pilot &bull; ₱10,000/month LGU SaaS (Free for residents)
+                  </div>
+                </div>
               </div>
-            ) : (
-              <form onSubmit={handleSubmit} noValidate className="space-y-4">
-                {error && (
-                  <div className="border border-signal bg-signal/10 px-4 py-3 font-mono text-xs text-signal">
-                    {error}
-                  </div>
-                )}
+            </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label
-                      htmlFor="name"
-                      className="block font-mono text-[11px] uppercase tracking-widest text-muted mb-1.5"
-                    >
-                      Full Name *
-                    </label>
-                    <input
-                      id="name"
-                      type="text"
-                      autoComplete="name"
-                      required
-                      value={form.name}
-                      onChange={(e) => setForm({ ...form, name: e.target.value })}
-                      placeholder="Juan Dela Cruz"
-                      className="w-full border border-hairline bg-charcoal px-4 py-3 text-sm text-ink placeholder:text-neutral-600 focus:border-signal focus:outline-none"
-                    />
+            {/* Right Contact Card */}
+            <div className="lg:col-span-7 border border-hairlineLight bg-paperAlt p-6 md:p-10 reveal-item">
+              {submitted ? (
+                <div className="space-y-4" aria-live="polite">
+                  <div className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest text-verified">
+                    <CheckSquare className="h-5 w-5" />
+                    <span>INQUIRY READY</span>
                   </div>
-                  <div>
-                    <label
-                      htmlFor="organization"
-                      className="block font-mono text-[11px] uppercase tracking-widest text-muted mb-1.5"
+                  <h3 className="font-display text-2xl font-bold text-obsidian">
+                    Thank you, {form.name}.
+                  </h3>
+                  <p className="text-sm text-neutral-700">
+                    Your request for <strong>{form.organization}</strong> ({form.inquiryType})
+                    has been{' '}
+                    {deliveredRemotely
+                      ? 'delivered to the SafeIkaw team.'
+                      : 'prepared. Click below to send directly via your email client.'}
+                  </p>
+                  <div className="flex flex-wrap gap-3 pt-2">
+                    {!deliveredRemotely && (
+                      <a
+                        href={buildMailtoHref()}
+                        className="inline-flex items-center gap-2 bg-signal px-5 py-3 font-mono text-xs font-semibold uppercase tracking-widest text-paper hover:bg-obsidian transition-colors"
+                      >
+                        <Mail className="h-4 w-4" />
+                        <span>Send via Email</span>
+                      </a>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSubmitted(false);
+                        setDeliveredRemotely(false);
+                      }}
+                      className="border border-hairlineLight bg-paper px-5 py-3 font-mono text-xs uppercase tracking-widest text-obsidian hover:bg-obsidian hover:text-paper transition-colors"
                     >
-                      LGU / Organization *
-                    </label>
-                    <input
-                      id="organization"
-                      type="text"
-                      autoComplete="organization"
-                      required
-                      value={form.organization}
-                      onChange={(e) => setForm({ ...form, organization: e.target.value })}
-                      placeholder="City DRRMO"
-                      className="w-full border border-hairline bg-charcoal px-4 py-3 text-sm text-ink placeholder:text-neutral-600 focus:border-signal focus:outline-none"
-                    />
+                      Submit Another
+                    </button>
                   </div>
                 </div>
+              ) : (
+                <form onSubmit={handleSubmit} noValidate className="space-y-4" aria-live="polite">
+                  {error && (
+                    <div className="border border-signal bg-signal/10 px-4 py-3 font-mono text-xs text-signal">
+                      {error}
+                    </div>
+                  )}
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label
+                        htmlFor="name"
+                        className="block font-mono text-[11px] uppercase tracking-widest text-neutral-600 mb-1.5"
+                      >
+                        Name *
+                      </label>
+                      <input
+                        id="name"
+                        type="text"
+                        required
+                        value={form.name}
+                        onChange={(e) => setForm({ ...form, name: e.target.value })}
+                        placeholder="Juan Dela Cruz"
+                        className="w-full border border-hairlineLight bg-paper px-4 py-3 text-sm text-obsidian focus:border-obsidian focus:outline-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="organization"
+                        className="block font-mono text-[11px] uppercase tracking-widest text-neutral-600 mb-1.5"
+                      >
+                        LGU / Organization *
+                      </label>
+                      <input
+                        id="organization"
+                        type="text"
+                        required
+                        value={form.organization}
+                        onChange={(e) => setForm({ ...form, organization: e.target.value })}
+                        placeholder="Zamboanga CDRRMO"
+                        className="w-full border border-hairlineLight bg-paper px-4 py-3 text-sm text-obsidian focus:border-obsidian focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label
+                        htmlFor="email"
+                        className="block font-mono text-[11px] uppercase tracking-widest text-neutral-600 mb-1.5"
+                      >
+                        Email *
+                      </label>
+                      <input
+                        id="email"
+                        type="email"
+                        required
+                        value={form.email}
+                        onChange={(e) => setForm({ ...form, email: e.target.value })}
+                        placeholder="ops@lgu.gov.ph"
+                        className="w-full border border-hairlineLight bg-paper px-4 py-3 text-sm text-obsidian focus:border-obsidian focus:outline-none"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="inquiryType"
+                        className="block font-mono text-[11px] uppercase tracking-widest text-neutral-600 mb-1.5"
+                      >
+                        Inquiry
+                      </label>
+                      <select
+                        id="inquiryType"
+                        value={form.inquiryType}
+                        onChange={(e) => setForm({ ...form, inquiryType: e.target.value })}
+                        className="w-full border border-hairlineLight bg-paper px-4 py-3 text-sm text-obsidian focus:border-obsidian focus:outline-none"
+                      >
+                        <option value="2–3 Barangay Pilot">2–3 Barangay Pilot</option>
+                        <option value="CDRRMO System Demo">CDRRMO System Demo</option>
+                        <option value="External Agency Integration">External Agency Integration</option>
+                        <option value="Research Partnership">Research Partnership</option>
+                        <option value="General Inquiry">General Inquiry</option>
+                      </select>
+                    </div>
+                  </div>
+
                   <div>
                     <label
-                      htmlFor="email"
-                      className="block font-mono text-[11px] uppercase tracking-widest text-muted mb-1.5"
+                      htmlFor="message"
+                      className="block font-mono text-[11px] uppercase tracking-widest text-neutral-600 mb-1.5"
                     >
-                      Official Email *
+                      Message
                     </label>
-                    <input
-                      id="email"
-                      type="email"
-                      autoComplete="email"
-                      required
-                      value={form.email}
-                      onChange={(e) => setForm({ ...form, email: e.target.value })}
-                      placeholder="ops@lgu.gov.ph"
-                      className="w-full border border-hairline bg-charcoal px-4 py-3 text-sm text-ink placeholder:text-neutral-600 focus:border-signal focus:outline-none"
+                    <textarea
+                      id="message"
+                      rows={3}
+                      value={form.message}
+                      onChange={(e) => setForm({ ...form, message: e.target.value })}
+                      placeholder="Tell us about your municipality, barangays, or deployment timeline..."
+                      className="w-full border border-hairlineLight bg-paper px-4 py-3 text-sm text-obsidian focus:border-obsidian focus:outline-none"
                     />
                   </div>
-                  <div>
-                    <label
-                      htmlFor="inquiryType"
-                      className="block font-mono text-[11px] uppercase tracking-widest text-muted mb-1.5"
-                    >
-                      Inquiry Type
-                    </label>
-                    <select
-                      id="inquiryType"
-                      value={form.inquiryType}
-                      onChange={(e) => setForm({ ...form, inquiryType: e.target.value })}
-                      className="w-full border border-hairline bg-charcoal px-4 py-3 text-sm text-ink focus:border-signal focus:outline-none"
-                    >
-                      <option value="LGU Pilot Deployment">LGU Pilot Deployment</option>
-                      <option value="CDRRMO System Demo">CDRRMO System Demo</option>
-                      <option value="Research Partnership">Research Partnership</option>
-                    </select>
-                  </div>
-                </div>
 
-                <div>
-                  <label
-                    htmlFor="message"
-                    className="block font-mono text-[11px] uppercase tracking-widest text-muted mb-1.5"
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="inline-flex items-center gap-2 bg-obsidian px-7 py-4 font-mono text-xs font-semibold uppercase tracking-widest text-paper hover:bg-signal transition-colors disabled:opacity-60"
                   >
-                    Notes (Optional)
-                  </label>
-                  <textarea
-                    id="message"
-                    rows={2}
-                    value={form.message}
-                    onChange={(e) => setForm({ ...form, message: e.target.value })}
-                    placeholder="Share your municipality or deployment goals..."
-                    className="w-full border border-hairline bg-charcoal px-4 py-3 text-sm text-ink placeholder:text-neutral-600 focus:border-signal focus:outline-none"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="btn-sharp inline-flex items-center gap-2 bg-signal px-7 py-4 font-mono text-xs font-semibold uppercase tracking-widest text-paper hover:bg-paper hover:text-obsidian disabled:opacity-60"
-                >
-                  <span>{submitting ? 'Submitting...' : 'Request LGU Demo'}</span>
-                  <ArrowUpRight className="h-4 w-4" />
-                </button>
-              </form>
-            )}
+                    <span>{submitting ? 'Sending...' : 'Send message'}</span>
+                    <ArrowUpRight className="h-4 w-4" />
+                  </button>
+                </form>
+              )}
+            </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }

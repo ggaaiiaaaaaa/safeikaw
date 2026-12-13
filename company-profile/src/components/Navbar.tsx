@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Menu, X, ArrowUpRight } from 'lucide-react';
+import { LIVE_COMMAND_URL } from '../config';
 
 const NAV_ITEMS = [
-  { index: '01', label: 'About', href: '#about' },
-  { index: '02', label: 'Solutions', href: '#solutions' },
-  { index: '03', label: 'Workflow', href: '#workflow' },
-  { index: '04', label: 'Team', href: '#team' },
+  { label: 'Our company', href: '#story' },
+  { label: 'How we work', href: '#how-we-work' },
+  { label: 'What we offer', href: '#platform' },
+  { label: 'About us', href: '#about' },
+  { label: 'Vision & mission', href: '#impact' },
+  { label: 'Contact', href: '#contact' },
 ];
 
 export function Navbar({ onNavigate }: { onNavigate: (href: string) => void }) {
@@ -33,12 +36,10 @@ export function Navbar({ onNavigate }: { onNavigate: (href: string) => void }) {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActiveId(`#${entry.target.id}`);
-          }
+          if (entry.isIntersecting) setActiveId(`#${entry.target.id}`);
         });
       },
-      { rootMargin: '-40% 0px -50% 0px' }
+      { rootMargin: '-35% 0px -55% 0px' }
     );
 
     sections.forEach((sec) => observer.observe(sec));
@@ -52,50 +53,52 @@ export function Navbar({ onNavigate }: { onNavigate: (href: string) => void }) {
   };
 
   return (
-    <header id="top" className="sticky top-0 z-40 w-full bg-obsidian/95 border-b border-hairline">
-      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-4 md:px-8">
+    <header id="top" className="sticky top-0 z-40 w-full bg-paper/95 backdrop-blur-sm border-b border-hairlineLight text-obsidian">
+      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-4 md:px-8 gap-4">
         <a
           href="#top"
           onClick={(e) => handleLinkClick(e, '#top')}
-          className="flex items-center gap-3 group"
+          className="flex items-center gap-3 shrink-0 group"
         >
-          <span className="inline-block h-3 w-3 bg-signal transition-transform duration-300 group-hover:scale-125" />
-          <span className="font-display text-lg font-extrabold tracking-tight text-ink uppercase">
-            SafeIkaw
+          <span className="flex h-7 w-7 items-center justify-center bg-signal font-display text-sm font-extrabold text-paper">
+            S
           </span>
-          <span className="hidden sm:inline-block border-l border-hairline pl-3 font-mono text-[11px] uppercase tracking-widest text-muted">
-            DRRM COMMAND
+          <span className="font-display text-lg font-extrabold tracking-tight uppercase">
+            safeikaw
+          </span>
+          <span className="hidden xl:inline-block border-l border-hairlineLight pl-3 font-mono text-[10px] uppercase tracking-widest text-neutral-500">
+            REPORT. VERIFY. RESCUE.
           </span>
         </a>
 
-        <nav className="hidden lg:flex items-center h-full">
+        <nav className="hidden lg:flex items-center gap-6">
           {NAV_ITEMS.map((item) => {
             const isActive = activeId === item.href;
             return (
               <a
-                key={item.index}
+                key={item.href}
                 href={item.href}
                 onClick={(e) => handleLinkClick(e, item.href)}
-                className={`flex h-full items-center gap-2 border-l border-hairline px-5 font-mono text-xs uppercase tracking-wider transition-colors ${
+                className={`font-mono text-xs tracking-wide transition-colors ${
                   isActive
-                    ? 'bg-paper text-obsidian font-semibold'
-                    : 'text-muted hover:bg-paper hover:text-obsidian'
+                    ? 'text-signal font-semibold'
+                    : 'text-neutral-600 hover:text-obsidian'
                 }`}
               >
-                <span className="text-signal font-semibold">{item.index}</span>
-                <span>{item.label}</span>
+                {item.label}
               </a>
             );
           })}
         </nav>
 
-        <div className="flex items-center gap-0 h-full">
+        <div className="flex items-center gap-3 shrink-0">
           <a
-            href="#contact"
-            onClick={(e) => handleLinkClick(e, '#contact')}
-            className="hidden sm:flex h-full items-center gap-2 border-l border-hairline bg-signal px-5 font-mono text-xs font-semibold uppercase tracking-widest text-paper hover:bg-paper hover:text-obsidian transition-colors"
+            href={LIVE_COMMAND_URL || '#contact'}
+            target={LIVE_COMMAND_URL ? '_blank' : undefined}
+            rel={LIVE_COMMAND_URL ? 'noreferrer' : undefined}
+            className="hidden sm:inline-flex items-center gap-1.5 border border-obsidian px-4 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-obsidian hover:bg-obsidian hover:text-paper transition-colors"
           >
-            <span>Partner / Demo</span>
+            <span>Launch Prototype</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
           </a>
 
@@ -103,15 +106,14 @@ export function Navbar({ onNavigate }: { onNavigate: (href: string) => void }) {
             type="button"
             onClick={() => setOpen((prev) => !prev)}
             aria-label={open ? 'Close navigation menu' : 'Open navigation menu'}
-            className="flex lg:hidden h-full items-center justify-center border-l border-hairline px-4 text-ink hover:bg-paper hover:text-obsidian transition-colors"
+            className="flex lg:hidden items-center justify-center border border-hairlineLight p-2 text-obsidian hover:bg-paperAlt transition-colors"
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
 
-      {/* Sharp 2px Scroll Progress Rail */}
-      <div className="h-[2px] w-full bg-hairline">
+      <div className="h-[2px] w-full bg-hairlineLight">
         <div
           className="h-full bg-signal transition-[width] duration-75 ease-out"
           style={{ width: `${progress}%` }}
@@ -119,28 +121,26 @@ export function Navbar({ onNavigate }: { onNavigate: (href: string) => void }) {
       </div>
 
       {open && (
-        <div className="lg:hidden border-t border-hairline bg-obsidian">
-          <div className="grid grid-cols-1 divide-y divide-hairline">
+        <div className="lg:hidden border-t border-hairlineLight bg-paper">
+          <div className="grid grid-cols-1 divide-y divide-hairlineLight">
             {NAV_ITEMS.map((item) => (
               <a
-                key={item.index}
+                key={item.href}
                 href={item.href}
                 onClick={(e) => handleLinkClick(e, item.href)}
-                className="flex items-center justify-between px-6 py-4 font-mono text-sm uppercase tracking-wider text-ink hover:bg-paper hover:text-obsidian transition-colors"
+                className="flex items-center justify-between px-6 py-3.5 font-mono text-xs uppercase tracking-wider text-obsidian hover:bg-paperAlt"
               >
-                <span>
-                  <span className="text-signal mr-3">{item.index}</span>
-                  {item.label}
-                </span>
-                <ArrowUpRight className="h-4 w-4" />
+                <span>{item.label}</span>
+                <ArrowUpRight className="h-4 w-4 text-neutral-500" />
               </a>
             ))}
             <a
-              href="#contact"
-              onClick={(e) => handleLinkClick(e, '#contact')}
-              className="flex items-center justify-between bg-signal px-6 py-4 font-mono text-sm font-semibold uppercase tracking-wider text-paper"
+              href={LIVE_COMMAND_URL || '#contact'}
+              target={LIVE_COMMAND_URL ? '_blank' : undefined}
+              rel={LIVE_COMMAND_URL ? 'noreferrer' : undefined}
+              className="flex items-center justify-between bg-signal px-6 py-4 font-mono text-xs font-semibold uppercase tracking-wider text-paper"
             >
-              <span>Partner / Demo</span>
+              <span>Launch Prototype</span>
               <ArrowUpRight className="h-4 w-4" />
             </a>
           </div>

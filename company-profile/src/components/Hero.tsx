@@ -1,30 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowUpRight, ArrowDown } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { LIVE_COMMAND_URL } from '../config';
-
-gsap.registerPlugin(ScrollTrigger);
 
 export function Hero({ ready, onNavigate }: { ready: boolean; onNavigate: (href: string) => void }) {
   const heroRef = useRef<HTMLElement>(null);
-  const [clock, setClock] = useState('');
-
-  useEffect(() => {
-    const update = () => {
-      setClock(
-        new Date().toLocaleTimeString('en-PH', {
-          hour12: false,
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit',
-        })
-      );
-    };
-    update();
-    const id = setInterval(update, 1000);
-    return () => clearInterval(id);
-  }, []);
 
   useEffect(() => {
     if (!ready || !heroRef.current) return;
@@ -32,19 +12,11 @@ export function Hero({ ready, onNavigate }: { ready: boolean; onNavigate: (href:
     if (prefersReduced) return;
 
     const ctx = gsap.context(() => {
-      gsap.from('.hero-line', {
-        yPercent: 110,
-        duration: 0.9,
-        stagger: 0.1,
-        ease: 'expo.out',
-      });
-
       gsap.from('.hero-stagger', {
-        y: 20,
+        y: 18,
         opacity: 0,
-        duration: 0.75,
+        duration: 0.7,
         stagger: 0.08,
-        delay: 0.15,
         ease: 'power3.out',
       });
     }, heroRef);
@@ -53,98 +25,108 @@ export function Hero({ ready, onNavigate }: { ready: boolean; onNavigate: (href:
   }, [ready]);
 
   return (
-    <section
-      ref={heroRef}
-      className="relative min-h-[calc(100vh-4rem)] bg-obsidian grid-bg-dark text-ink border-b border-hairline overflow-hidden flex flex-col justify-between"
-    >
-      {/* Directional Dark Contrast Scrim */}
-      <div
-        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0A0A0A]/90 via-[#0A0A0A]/65 to-[#0A0A0A]/30"
-        aria-hidden="true"
-      />
-
-      <div className="relative z-10 mx-auto w-full max-w-[1440px] flex-1 flex flex-col justify-between px-4 md:px-8 py-12 md:py-16">
-        <div className="my-auto max-w-3xl">
-          <div className="hero-stagger flex flex-wrap items-center gap-3">
-            <div className="inline-flex items-center gap-2.5 border border-hairline bg-obsidian/85 px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-widest text-ink">
-              <span className="h-2 w-2 bg-signal animate-pulse" />
-              <span>ZAMBOANGA CITY CDRRMO PILOT</span>
+    <section ref={heroRef} className="bg-paper text-obsidian border-b border-hairlineLight">
+      <div className="mx-auto max-w-[1440px] px-4 md:px-8 py-14 md:py-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          {/* Left Column */}
+          <div className="lg:col-span-7">
+            <div className="hero-stagger font-mono text-xs font-semibold uppercase tracking-[0.2em] text-signal">
+              DISASTER RESPONSE, COMMUNITY, AND COORDINATION
             </div>
-            <div className="border border-hairline bg-obsidian/85 px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-widest text-muted">
-              {clock || '--:--:--'} PHT
-            </div>
-          </div>
 
-          <h1 className="mt-7 font-display text-4xl sm:text-6xl xl:text-[5rem] font-extrabold uppercase leading-[0.94] tracking-tight text-ink">
-            <span className="block overflow-hidden">
-              <span className="hero-line block">FASTER RESCUE.</span>
-            </span>
-            <span className="block overflow-hidden">
-              <span className="hero-line block text-signal">VERIFIED TRUTH.</span>
-            </span>
-          </h1>
+            <h1 className="hero-stagger mt-5 font-display text-4xl sm:text-5xl xl:text-[4rem] font-extrabold leading-[1.02] tracking-tight text-obsidian">
+              Faster rescue.
+              <br />
+              Verified ground truth.
+              <br />
+              <span className="italic text-signal">Safer communities.</span>
+            </h1>
 
-          <p className="hero-stagger mt-6 text-base sm:text-lg leading-relaxed text-ink/85 max-w-xl">
-            Real-time disaster reporting, official emergency alerts, and coordinated
-            rescue dispatch connecting Philippine LGUs and citizens.
-          </p>
+            <p className="hero-stagger mt-6 text-base sm:text-lg leading-relaxed text-neutral-700 max-w-xl">
+              Real-time disaster reporting, localized DRRM advisories, and barangay-to-city
+              rescue dispatch built for Zamboanga City and Philippine LGUs.
+            </p>
 
-          <div className="hero-stagger mt-9 flex flex-col sm:flex-row gap-0 border border-hairline w-full sm:w-fit">
-            <a
-              href="#solutions"
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate('#solutions');
-              }}
-              className="btn-sharp flex items-center justify-center gap-2 bg-signal px-6 py-4 font-mono text-xs font-semibold uppercase tracking-widest text-paper hover:bg-paper hover:text-obsidian"
-            >
-              <span>Explore Platform</span>
-              <ArrowDown className="h-4 w-4" />
-            </a>
-            {LIVE_COMMAND_URL ? (
+            <div className="hero-stagger mt-8 flex flex-col sm:flex-row gap-3">
               <a
-                href={LIVE_COMMAND_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="btn-sharp flex items-center justify-center gap-2 border-t sm:border-t-0 sm:border-l border-hairline bg-obsidian/85 px-6 py-4 font-mono text-xs font-semibold uppercase tracking-widest text-ink hover:bg-paper hover:text-obsidian"
+                href="#story"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate('#story');
+                }}
+                className="inline-flex items-center justify-center gap-2 bg-obsidian px-6 py-3.5 font-mono text-xs font-semibold uppercase tracking-widest text-paper hover:bg-signal transition-colors"
+              >
+                <span>Get to know us</span>
+                <ArrowUpRight className="h-4 w-4" />
+              </a>
+              <a
+                href={LIVE_COMMAND_URL || '#contact'}
+                target={LIVE_COMMAND_URL ? '_blank' : undefined}
+                rel={LIVE_COMMAND_URL ? 'noreferrer' : undefined}
+                className="inline-flex items-center justify-center gap-2 border border-obsidian px-6 py-3.5 font-mono text-xs font-semibold uppercase tracking-widest text-obsidian hover:bg-obsidian hover:text-paper transition-colors"
               >
                 <span>Launch Prototype</span>
                 <ArrowUpRight className="h-4 w-4" />
               </a>
-            ) : (
-              <a
-                href="#contact"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onNavigate('#contact');
-                }}
-                className="btn-sharp flex items-center justify-center gap-2 border-t sm:border-t-0 sm:border-l border-hairline bg-obsidian/85 px-6 py-4 font-mono text-xs font-semibold uppercase tracking-widest text-ink hover:bg-paper hover:text-obsidian"
-              >
-                <span>Request Live Demo</span>
-                <ArrowUpRight className="h-4 w-4" />
-              </a>
-            )}
+            </div>
+
+            <p className="hero-stagger mt-5 font-mono text-[11px] uppercase tracking-wider text-neutral-500">
+              Rooted in Zamboanga. Reimagining emergency response.
+            </p>
+          </div>
+
+          {/* Right Column: Editorial Frame + Overlapping Note */}
+          <div className="lg:col-span-5 relative">
+            <div className="border border-hairlineLight bg-obsidian text-ink p-8 md:p-10 min-h-[340px] flex flex-col justify-between grid-bg-dark">
+              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-muted">
+                <span>ZAMBOANGA CITY PILOT</span>
+                <span className="text-verified">● LIVE CAD + PWA</span>
+              </div>
+
+              <div className="my-8 space-y-3">
+                <div className="font-mono text-[11px] text-signal uppercase tracking-widest">
+                  01 // UNIFIED RESPONSE LOOP
+                </div>
+                <div className="font-display text-2xl sm:text-3xl font-bold uppercase leading-tight">
+                  7 Roles. One Connected System.
+                </div>
+                <p className="text-xs leading-relaxed text-muted">
+                  From a resident&apos;s 1-tap SOS to barangay triage, citywide SAR
+                  dispatch, and PNP/BFP agency referrals.
+                </p>
+              </div>
+
+              <div className="border-t border-hairline pt-4 flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-muted">
+                <span>6.9214° N, 122.0790° E</span>
+                <span>WMSU &times; CDRRMO</span>
+              </div>
+            </div>
+
+            {/* Overlapping Note Card */}
+            <div className="mt-4 sm:mt-0 sm:absolute sm:-bottom-5 sm:-left-5 border border-hairlineLight bg-paperAlt px-4 py-3 shadow-sm max-w-xs">
+              <div className="font-mono text-[10px] uppercase tracking-widest text-signal font-semibold">
+                LOCAL ROOTS
+              </div>
+              <div className="text-xs font-medium text-obsidian mt-0.5">
+                Built for Zamboanga&apos;s flood-prone barangays and responders.
+              </div>
+            </div>
+
+            <p className="mt-4 sm:mt-8 text-right font-display text-xs italic text-neutral-600">
+              Every minute matters when communities coordinate together.
+            </p>
           </div>
         </div>
+      </div>
 
-        {/* Bottom Architectural Bar */}
-        <div className="hero-stagger pt-6 border-t border-hairline/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-widest text-muted">
-          <div className="flex flex-wrap gap-6 text-ink/80">
-            <span>CITIZEN SOS</span>
-            <span>CAD DISPATCH</span>
-            <span>SHELTER TELEMETRY</span>
-          </div>
-          <a
-            href="#about"
-            onClick={(e) => {
-              e.preventDefault();
-              onNavigate('#about');
-            }}
-            className="inline-flex items-center gap-2 text-ink hover:text-signal transition-colors"
-          >
-            <span>SCROLL TO EXPLORE</span>
-            <ArrowDown className="h-3.5 w-3.5" />
-          </a>
+      {/* Full-Width Value Strip */}
+      <div className="bg-obsidian text-ink border-t border-hairline px-4 md:px-8 py-4">
+        <div className="mx-auto max-w-[1440px] flex flex-wrap items-center justify-center gap-x-8 gap-y-2 font-display text-sm italic tracking-wide text-ink/90">
+          <span>Verified ground truth.</span>
+          <span className="text-signal not-italic">&bull;</span>
+          <span>Barangay-to-city sync.</span>
+          <span className="text-signal not-italic">&bull;</span>
+          <span>Zero-install citizen access.</span>
         </div>
       </div>
     </section>

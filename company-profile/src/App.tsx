@@ -82,7 +82,7 @@ export function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-obsidian text-ink">
+    <div className="min-h-screen bg-paper text-obsidian">
       <Preloader onComplete={() => setReady(true)} />
       <Navbar onNavigate={handleNavigate} />
       <main>
