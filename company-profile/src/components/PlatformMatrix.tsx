@@ -99,11 +99,11 @@ export function PlatformMatrix() {
             </h3>
           </div>
 
-          <div className="space-y-8">
+          <div className="space-y-12">
             {STEPS.map((item) => (
               <div
                 key={item.step}
-                className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center border border-hairlineLight bg-paperAlt p-6 md:p-8"
+                className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center"
               >
                 <div
                   className={`lg:col-span-5 ${

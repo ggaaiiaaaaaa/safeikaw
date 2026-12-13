@@ -101,17 +101,6 @@ export function Hero({ ready, onNavigate }: { ready: boolean; onNavigate: (href:
           </div>
         </div>
       </div>
-
-      {/* Full-Width Value Strip */}
-      <div className="bg-obsidian text-ink border-t border-hairline px-4 md:px-8 py-4">
-        <div className="mx-auto max-w-[1440px] flex flex-wrap items-center justify-center gap-x-8 gap-y-2 font-display text-sm italic tracking-wide text-ink/90">
-          <span>Verified ground truth.</span>
-          <span className="text-signal not-italic">&bull;</span>
-          <span>Barangay-to-city sync.</span>
-          <span className="text-signal not-italic">&bull;</span>
-          <span>Zero-install citizen access.</span>
-        </div>
-      </div>
     </section>
   );
 }
