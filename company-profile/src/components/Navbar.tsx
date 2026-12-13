@@ -60,9 +60,11 @@ export function Navbar({ onNavigate }: { onNavigate: (href: string) => void }) {
           onClick={(e) => handleLinkClick(e, '#top')}
           className="flex items-center gap-3 shrink-0 group"
         >
-          <span className="flex h-7 w-7 items-center justify-center bg-signal font-display text-sm font-extrabold text-paper">
-            S
-          </span>
+          <img
+            src="./images/logo.jpg"
+            alt="SafeIkaw logo"
+            className="h-8 w-8 object-contain"
+          />
           <span className="font-display text-lg font-extrabold tracking-tight uppercase">
             safeikaw
           </span>

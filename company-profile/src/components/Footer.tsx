@@ -9,9 +9,14 @@ export function Footer({ onNavigate }: { onNavigate: (href: string) => void }) {
               e.preventDefault();
               onNavigate('#top');
             }}
-            className="font-display text-2xl font-extrabold tracking-tight lowercase hover:text-signal transition-colors"
+            className="inline-flex items-center gap-2.5 font-display text-2xl font-extrabold tracking-tight lowercase hover:text-signal transition-colors"
           >
-            safeikaw.
+            <img
+              src="./images/logo.jpg"
+              alt="SafeIkaw logo"
+              className="h-8 w-8 object-contain"
+            />
+            <span>safeikaw.</span>
           </a>
           <p className="font-display text-base italic text-neutral-700">
             A safer, more coordinated future for communities.
