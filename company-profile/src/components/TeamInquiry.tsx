@@ -8,18 +8,21 @@ const TEAM_MEMBERS = [
     name: 'Mathew Payopelin',
     role: 'Support / Frontend (Wireframing & User Flows)',
     org: 'BS Computer Science — WMSU',
+    photo: './images/team/mathew.jpg',
   },
   {
     index: '02',
     name: 'Kitt Harley Sy',
     role: 'UI/UX + Frontend Dev (Prototyping & Front-End)',
     org: 'BS Computer Science — WMSU',
+    photo: './images/team/kitt.jpg',
   },
   {
     index: '03',
     name: 'Rhon James Barcelona',
     role: 'Project Manager (Project Management)',
     org: 'BS Computer Science — WMSU',
+    photo: './images/team/rhon.jpg',
   },
 ];
 
@@ -101,16 +104,25 @@ export function TeamInquiry() {
                   isSelected ? 'bg-charcoal' : 'bg-obsidian hover:bg-charcoal/60'
                 }`}
               >
-                <div className="flex items-center justify-between font-mono text-xs text-signal uppercase tracking-widest mb-3">
+                <div className="flex items-center justify-between font-mono text-xs text-signal uppercase tracking-widest mb-4">
                   <span>MEMBER // {member.index}</span>
                   <span
                     className={`h-2 w-2 ${isSelected ? 'bg-signal' : 'bg-hairline'}`}
                   />
                 </div>
-                <h3 className="font-display text-xl font-bold uppercase text-ink">
-                  {member.name}
-                </h3>
-                <div className="mt-1 text-sm text-ink/90">{member.role}</div>
+                <div className="flex items-center gap-4">
+                  <img
+                    src={member.photo}
+                    alt={member.name}
+                    className="h-20 w-20 shrink-0 object-cover object-top border border-hairline bg-obsidian"
+                  />
+                  <div>
+                    <h3 className="font-display text-xl font-bold uppercase text-ink">
+                      {member.name}
+                    </h3>
+                    <div className="mt-1 text-sm text-ink/90">{member.role}</div>
+                  </div>
+                </div>
                 <div className="mt-4 pt-3 border-t border-hairline font-mono text-[11px] uppercase tracking-wider text-muted">
                   {member.org}
                 </div>
