@@ -61,7 +61,7 @@ export function Navbar({ onNavigate }: { onNavigate: (href: string) => void }) {
           className="flex items-center gap-3 shrink-0 group"
         >
           <img
-            src="./images/logo.jpg"
+            src="./images/logo.png"
             alt="SafeIkaw logo"
             className="h-8 w-8 object-contain"
           />

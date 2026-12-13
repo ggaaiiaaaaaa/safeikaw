@@ -12,7 +12,7 @@ export function Footer({ onNavigate }: { onNavigate: (href: string) => void }) {
             className="inline-flex items-center gap-2.5 font-display text-2xl font-extrabold tracking-tight lowercase hover:text-signal transition-colors"
           >
             <img
-              src="./images/logo.jpg"
+              src="./images/logo.png"
               alt="SafeIkaw logo"
               className="h-8 w-8 object-contain"
             />
