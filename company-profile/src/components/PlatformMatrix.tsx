@@ -56,34 +56,19 @@ export function PlatformMatrix() {
   return (
     <section id="platform" className="bg-paper text-obsidian border-b border-hairlineLight">
       <div className="mx-auto max-w-[1440px] px-4 md:px-8 py-16 md:py-24 space-y-16 md:space-y-24">
-        {/* Part A: Intro + Collage */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center reveal-item">
-          <div className="lg:col-span-6 space-y-4">
-            <div className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-signal">
-              03 / WHAT WE OFFER
-            </div>
-            <h2 className="font-display text-3xl md:text-5xl font-extrabold leading-tight tracking-tight">
-              A faster way to report, verify, and dispatch across barangays.
-            </h2>
-            <p className="text-base leading-relaxed text-neutral-700 max-w-xl">
-              Built for Zamboanga City&apos;s barangays and CDRRMO, SafeIkaw unifies
-              seven operational roles—from residents and field responders to external
-              partner agencies—into one connected platform.
-            </p>
+        {/* Part A: Intro */}
+        <div className="max-w-3xl space-y-4 reveal-item">
+          <div className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-signal">
+            03 / WHAT WE OFFER
           </div>
-
-          <div className="lg:col-span-6 relative">
-            <div>
-              <img
-                src="./images/screens/login-portal.png"
-                alt="SafeIkaw live prototype portal"
-                className="w-full aspect-[16/10] object-cover object-top block"
-              />
-            </div>
-            <div className="mt-3 sm:mt-0 sm:absolute sm:-bottom-4 sm:right-4 border border-hairlineLight bg-signal text-paper px-4 py-2 font-mono text-[11px] font-bold uppercase tracking-wider">
-              ₱0 Free Citizen Access
-            </div>
-          </div>
+          <h2 className="font-display text-3xl md:text-5xl font-extrabold leading-tight tracking-tight">
+            A faster way to report, verify, and dispatch across barangays.
+          </h2>
+          <p className="text-base leading-relaxed text-neutral-700 max-w-xl">
+            Built for Zamboanga City&apos;s barangays and CDRRMO, SafeIkaw unifies
+            seven operational roles—from residents and field responders to external
+            partner agencies—into one connected platform.
+          </p>
         </div>
 
         {/* Part B: 3-Column Feature Cards */}
