@@ -93,18 +93,32 @@ export function OriginSection() {
             </div>
           </div>
 
-          {/* Right Editorial Photo */}
-          <div className="lg:col-span-6 relative bg-paperAlt group">
-            <div className="relative h-80 sm:h-96 lg:h-full min-h-[380px] overflow-hidden">
-              <img
-                src="./images/field-team.jpg"
-                alt="Barangay emergency responders coordinating in the field"
-                className="h-full w-full object-cover contrast-105 transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-              />
-              <div className="absolute top-4 right-4 bg-obsidian/90 px-3 py-1.5 font-mono text-[10px] uppercase tracking-widest text-ink border border-hairline">
-                6.9214° N, 122.0790° E
+          {/* Right Visual Frame (Ready for Real Field Photo) */}
+          <div className="lg:col-span-6 relative bg-obsidian text-ink grid-bg-dark">
+            <div className="relative h-80 sm:h-96 lg:h-full min-h-[380px] flex flex-col justify-between p-6 md:p-10">
+              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-muted">
+                <span className="border border-hairline bg-charcoal px-3 py-1.5 text-ink">
+                  FIELD PHOTO SLOT // ZCDRRMO PILOT
+                </span>
+                <span className="bg-obsidian/90 px-3 py-1.5 text-ink border border-hairline">
+                  6.9214° N, 122.0790° E
+                </span>
               </div>
-              <div className="absolute bottom-0 left-0 right-0 border-t border-hairlineLight bg-paper/95 px-4 py-2.5 flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-neutral-700">
+
+              <div className="my-auto border border-hairline bg-charcoal/80 p-6 font-mono text-xs space-y-2">
+                <div className="text-signal uppercase tracking-widest text-[10px]">
+                  WMSU &times; ZAMBOANGA CITY
+                </div>
+                <div className="font-display text-xl font-bold uppercase text-ink">
+                  Barangay-to-City Response Loop
+                </div>
+                <p className="text-muted leading-relaxed">
+                  Replace this frame with an authentic Zamboanga City CDRRMO / BDRRMC
+                  disaster drill or community pilot photograph.
+                </p>
+              </div>
+
+              <div className="border-t border-hairline pt-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-muted">
                 <span>BARANGAY COORDINATION</span>
                 <span>ZAMBOANGA CITY</span>
               </div>

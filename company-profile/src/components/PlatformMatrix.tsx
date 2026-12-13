@@ -145,16 +145,30 @@ export function PlatformMatrix() {
 
         {/* Active Solution Content */}
         <div className="grid grid-cols-1 lg:grid-cols-12 flex-1">
-          <div className="lg:col-span-6 border-b lg:border-b-0 lg:border-r border-hairline bg-charcoal group">
-            <div className="relative h-72 sm:h-96 lg:h-full min-h-[380px] overflow-hidden">
-              <img
-                src={current.image}
-                alt={current.title}
-                className="h-full w-full object-cover contrast-110 transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-              />
-              <div className="absolute bottom-0 left-0 right-0 border-t border-hairline bg-obsidian/90 px-4 py-2.5 flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-ink">
-                <span>{current.caption}</span>
+          <div className="lg:col-span-6 border-b lg:border-b-0 lg:border-r border-hairline bg-charcoal grid-bg-dark">
+            <div className="relative h-72 sm:h-96 lg:h-full min-h-[380px] flex flex-col justify-between p-6 md:p-10">
+              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-muted">
+                <span className="border border-hairline bg-obsidian px-3 py-1.5 text-signal">
+                  MODULE [{current.index}] // {current.tag}
+                </span>
                 <span className="text-verified">● ACTIVE</span>
+              </div>
+
+              <div className="my-auto border border-hairline bg-obsidian/90 p-6 space-y-3">
+                <div className="font-mono text-[10px] uppercase tracking-widest text-muted">
+                  SCREENSHOT / PHOTO SLOT
+                </div>
+                <div className="font-display text-2xl font-bold uppercase text-ink">
+                  {current.caption}
+                </div>
+                <p className="font-mono text-xs text-muted leading-relaxed">
+                  {current.summary}
+                </p>
+              </div>
+
+              <div className="border-t border-hairline pt-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-ink">
+                <span>{current.caption}</span>
+                <span className="text-verified">● LIVE READY</span>
               </div>
             </div>
           </div>

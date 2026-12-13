@@ -8,7 +8,6 @@ gsap.registerPlugin(ScrollTrigger);
 
 export function Hero({ ready, onNavigate }: { ready: boolean; onNavigate: (href: string) => void }) {
   const heroRef = useRef<HTMLElement>(null);
-  const bgRef = useRef<HTMLImageElement>(null);
   const [clock, setClock] = useState('');
 
   useEffect(() => {
@@ -48,20 +47,6 @@ export function Hero({ ready, onNavigate }: { ready: boolean; onNavigate: (href:
         delay: 0.15,
         ease: 'power3.out',
       });
-
-      if (bgRef.current) {
-        gsap.to(bgRef.current, {
-          yPercent: 16,
-          scale: 1.08,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: heroRef.current,
-            start: 'top top',
-            end: 'bottom top',
-            scrub: true,
-          },
-        });
-      }
     }, heroRef);
 
     return () => ctx.revert();
@@ -70,16 +55,8 @@ export function Hero({ ready, onNavigate }: { ready: boolean; onNavigate: (href:
   return (
     <section
       ref={heroRef}
-      className="relative min-h-[calc(100vh-4rem)] bg-obsidian text-ink border-b border-hairline overflow-hidden flex flex-col justify-between"
+      className="relative min-h-[calc(100vh-4rem)] bg-obsidian grid-bg-dark text-ink border-b border-hairline overflow-hidden flex flex-col justify-between"
     >
-      {/* Full-Screen Background Photograph */}
-      <img
-        ref={bgRef}
-        src="./images/hero-response.jpg"
-        alt="SafeIkaw disaster rescue responders coordinating in the field"
-        className="absolute inset-0 h-full w-full object-cover object-center will-change-transform"
-      />
-
       {/* Directional Dark Contrast Scrim */}
       <div
         className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0A0A0A]/90 via-[#0A0A0A]/65 to-[#0A0A0A]/30"
