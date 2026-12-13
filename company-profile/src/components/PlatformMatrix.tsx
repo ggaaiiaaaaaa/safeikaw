@@ -30,24 +30,24 @@ const STEPS = [
     step: 'STEP 01',
     title: 'Report with GPS & Photo',
     body: 'Residents trigger a 1-tap SOS beacon or submit a structured hazard report with live GPS coordinates, water level, stranded count, and photo proof.',
-    image: './images/placeholders/step-01-report.svg',
-    alt: 'SafeIkaw Resident Mobile PWA report flow placeholder',
+    image: './images/screens/step-01-report.jpg',
+    alt: 'Resident using SafeIkaw mobile SOS and GPS pin reporting',
     reverse: false,
   },
   {
     step: 'STEP 02',
     title: 'Verify & Dispatch Responders',
     body: 'Barangay and City dispatchers verify incoming reports on the live GIS map, assign the nearest rescue unit, and push real-time assignments to Responder PWAs.',
-    image: './images/placeholders/step-02-dispatch.svg',
-    alt: 'SafeIkaw Barangay and City CAD dispatch map placeholder',
+    image: './images/screens/step-02-dispatch.jpg',
+    alt: 'CDRRMO dispatchers verifying reports on live GIS map',
     reverse: true,
   },
   {
     step: 'STEP 03',
     title: 'Coordinate & Track Resolution',
     body: 'Responders update En Route, On Scene, and Resolved status while External Agency Liaisons (PNP/BFP) handle referrals—keeping citizens informed at every step.',
-    image: './images/placeholders/step-03-resolve.svg',
-    alt: 'SafeIkaw Responder and External Agency resolution tracking placeholder',
+    image: './images/screens/step-03-resolve.jpg',
+    alt: 'Philippine emergency responders coordinating with tablet and radio',
     reverse: false,
   },
 ];
@@ -75,9 +75,9 @@ export function PlatformMatrix() {
           <div className="lg:col-span-6 relative">
             <div className="border border-hairlineLight bg-obsidian overflow-hidden">
               <img
-                src="./images/placeholders/platform-overview.svg"
-                alt="SafeIkaw 7-role platform interface overview placeholder"
-                className="w-full h-auto block"
+                src="./images/screens/login-portal.png"
+                alt="SafeIkaw live prototype portal"
+                className="w-full aspect-[16/10] object-cover object-top block"
               />
             </div>
             <div className="mt-3 sm:mt-0 sm:absolute sm:-bottom-4 sm:right-4 border border-hairlineLight bg-signal text-paper px-4 py-2 font-mono text-[11px] font-bold uppercase tracking-wider">
@@ -128,7 +128,7 @@ export function PlatformMatrix() {
                   <img
                     src={item.image}
                     alt={item.alt}
-                    className="w-full h-auto block"
+                    className="w-full aspect-[16/10] object-cover block"
                   />
                 </div>
 

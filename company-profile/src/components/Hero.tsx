@@ -79,9 +79,9 @@ export function Hero({ ready, onNavigate }: { ready: boolean; onNavigate: (href:
           <div className="lg:col-span-5 relative">
             <div className="border border-hairlineLight bg-obsidian overflow-hidden">
               <img
-                src="./images/placeholders/platform-overview.svg"
-                alt="SafeIkaw live GIS and dispatch telemetry preview"
-                className="w-full h-auto block"
+                src="./images/screens/step-02-dispatch.jpg"
+                alt="SafeIkaw CDRRMO command center dispatchers monitoring city GIS map"
+                className="w-full aspect-[4/3] object-cover block"
               />
             </div>
 
