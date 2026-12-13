@@ -21,21 +21,18 @@ const FOUNDERS = [
     role: 'SUPPORT / FRONTEND',
     bio: 'Designs citizen and dispatcher user flows, wireframes, and accessible front-end components for rapid emergency reporting.',
     photo: './images/team/mathew.jpg',
-    skills: ['Wireframing', 'User Flows', 'Frontend'],
   },
   {
     name: 'Kitt Harley Sy',
     role: 'UI/UX + FRONTEND DEV',
     bio: 'Builds the interactive prototypes, mobile PWA interfaces, and command console UI for clear situational awareness under pressure.',
     photo: './images/team/kitt.jpg',
-    skills: ['Prototyping', 'UI/UX', 'Front-End'],
   },
   {
     name: 'Rhon James Barcelona',
     role: 'PROJECT MANAGER',
     bio: 'Leads venture roadmap, LGU/barangay stakeholder validation, and DRRM pilot coordination in Zamboanga City.',
     photo: './images/team/rhon.jpg',
-    skills: ['Project Management', 'DRRM Pilot', 'LGU Outreach'],
   },
 ];
 
@@ -141,17 +138,6 @@ export function ValidationImpact() {
                     </div>
                   </div>
                   <p className="text-sm leading-relaxed text-neutral-700">{person.bio}</p>
-                </div>
-
-                <div className="flex flex-wrap gap-2 pt-3 border-t border-hairlineLight">
-                  {person.skills.map((skill) => (
-                    <span
-                      key={skill}
-                      className="border border-hairlineLight bg-paper px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-neutral-700"
-                    >
-                      {skill}
-                    </span>
-                  ))}
                 </div>
               </div>
             ))}
