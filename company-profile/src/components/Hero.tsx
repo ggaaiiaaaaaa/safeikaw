@@ -77,29 +77,12 @@ export function Hero({ ready, onNavigate }: { ready: boolean; onNavigate: (href:
 
           {/* Right Column: Editorial Frame + Overlapping Note */}
           <div className="lg:col-span-5 relative">
-            <div className="border border-hairlineLight bg-obsidian text-ink p-8 md:p-10 min-h-[340px] flex flex-col justify-between grid-bg-dark">
-              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-muted">
-                <span>ZAMBOANGA CITY PILOT</span>
-                <span className="text-verified">● LIVE CAD + PWA</span>
-              </div>
-
-              <div className="my-8 space-y-3">
-                <div className="font-mono text-[11px] text-signal uppercase tracking-widest">
-                  01 // UNIFIED RESPONSE LOOP
-                </div>
-                <div className="font-display text-2xl sm:text-3xl font-bold uppercase leading-tight">
-                  7 Roles. One Connected System.
-                </div>
-                <p className="text-xs leading-relaxed text-muted">
-                  From a resident&apos;s 1-tap SOS to barangay triage, citywide SAR
-                  dispatch, and PNP/BFP agency referrals.
-                </p>
-              </div>
-
-              <div className="border-t border-hairline pt-4 flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-muted">
-                <span>6.9214° N, 122.0790° E</span>
-                <span>WMSU &times; CDRRMO</span>
-              </div>
+            <div className="border border-hairlineLight bg-obsidian overflow-hidden">
+              <img
+                src="./images/placeholders/platform-overview.svg"
+                alt="SafeIkaw live GIS and dispatch telemetry preview"
+                className="w-full h-auto block"
+              />
             </div>
 
             {/* Overlapping Note Card */}

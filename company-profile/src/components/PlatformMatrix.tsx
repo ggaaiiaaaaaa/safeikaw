@@ -30,21 +30,24 @@ const STEPS = [
     step: 'STEP 01',
     title: 'Report with GPS & Photo',
     body: 'Residents trigger a 1-tap SOS beacon or submit a structured hazard report with live GPS coordinates, water level, stranded count, and photo proof.',
-    meta: 'RESIDENT MOBILE PWA // OFFLINE + SMS READY',
+    image: './images/placeholders/step-01-report.svg',
+    alt: 'SafeIkaw Resident Mobile PWA report flow placeholder',
     reverse: false,
   },
   {
     step: 'STEP 02',
     title: 'Verify & Dispatch Responders',
     body: 'Barangay and City dispatchers verify incoming reports on the live GIS map, assign the nearest rescue unit, and push real-time assignments to Responder PWAs.',
-    meta: 'BARANGAY & CITY CAD // LIVE UNIT ROUTING',
+    image: './images/placeholders/step-02-dispatch.svg',
+    alt: 'SafeIkaw Barangay and City CAD dispatch map placeholder',
     reverse: true,
   },
   {
     step: 'STEP 03',
     title: 'Coordinate & Track Resolution',
     body: 'Responders update En Route, On Scene, and Resolved status while External Agency Liaisons (PNP/BFP) handle referrals—keeping citizens informed at every step.',
-    meta: 'RESPONDER PWA + EXTERNAL PORTAL // FULL AUDIT TRAIL',
+    image: './images/placeholders/step-03-resolve.svg',
+    alt: 'SafeIkaw Responder and External Agency resolution tracking placeholder',
     reverse: false,
   },
 ];
@@ -70,26 +73,12 @@ export function PlatformMatrix() {
           </div>
 
           <div className="lg:col-span-6 relative">
-            <div className="border border-hairlineLight bg-obsidian text-ink p-8 grid-bg-dark min-h-[260px] flex flex-col justify-between">
-              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-widest text-muted">
-                <span>SAFEIKAW PLATFORM // 7 INTERFACES</span>
-                <span className="text-verified">● ACTIVE</span>
-              </div>
-              <div className="my-6 space-y-2">
-                <div className="font-display text-2xl font-bold uppercase">
-                  Citizen Mobile PWA + LGU Command CAD
-                </div>
-                <p className="font-mono text-xs text-muted">
-                  Free for every resident. ₱10,000/month SaaS for Philippine LGUs.
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-2 font-mono text-[10px] uppercase">
-                <span className="border border-hairline px-2.5 py-1">Resident PWA</span>
-                <span className="border border-hairline px-2.5 py-1">Responder PWA</span>
-                <span className="border border-hairline px-2.5 py-1">Barangay CAD</span>
-                <span className="border border-hairline px-2.5 py-1">City CAD</span>
-                <span className="border border-hairline px-2.5 py-1">PNP/BFP Portal</span>
-              </div>
+            <div className="border border-hairlineLight bg-obsidian overflow-hidden">
+              <img
+                src="./images/placeholders/platform-overview.svg"
+                alt="SafeIkaw 7-role platform interface overview placeholder"
+                className="w-full h-auto block"
+              />
             </div>
             <div className="mt-3 sm:mt-0 sm:absolute sm:-bottom-4 sm:right-4 border border-hairlineLight bg-signal text-paper px-4 py-2 font-mono text-[11px] font-bold uppercase tracking-wider">
               ₱0 Free Citizen Access
@@ -129,20 +118,18 @@ export function PlatformMatrix() {
             {STEPS.map((item) => (
               <div
                 key={item.step}
-                className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center border border-hairlineLight bg-paperAlt p-6 md:p-8"
+                className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center border border-hairlineLight bg-paperAlt p-6 md:p-8"
               >
                 <div
-                  className={`lg:col-span-5 border border-hairline bg-obsidian text-ink p-6 grid-bg-dark min-h-[160px] flex flex-col justify-between ${
+                  className={`lg:col-span-5 border border-hairlineLight bg-obsidian overflow-hidden ${
                     item.reverse ? 'lg:order-2' : ''
                   }`}
                 >
-                  <div className="font-mono text-[10px] uppercase tracking-widest text-signal">
-                    {item.step}
-                  </div>
-                  <div className="font-display text-xl font-bold uppercase">{item.title}</div>
-                  <div className="font-mono text-[10px] uppercase tracking-wider text-muted">
-                    {item.meta}
-                  </div>
+                  <img
+                    src={item.image}
+                    alt={item.alt}
+                    className="w-full h-auto block"
+                  />
                 </div>
 
                 <div className={`lg:col-span-7 space-y-3 ${item.reverse ? 'lg:order-1' : ''}`}>
