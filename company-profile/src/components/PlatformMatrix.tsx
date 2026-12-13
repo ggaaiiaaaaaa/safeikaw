@@ -73,7 +73,7 @@ export function PlatformMatrix() {
           </div>
 
           <div className="lg:col-span-6 relative">
-            <div className="border border-hairlineLight bg-obsidian overflow-hidden">
+            <div>
               <img
                 src="./images/screens/login-portal.png"
                 alt="SafeIkaw live prototype portal"
@@ -121,7 +121,7 @@ export function PlatformMatrix() {
                 className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center border border-hairlineLight bg-paperAlt p-6 md:p-8"
               >
                 <div
-                  className={`lg:col-span-5 border border-hairlineLight bg-obsidian overflow-hidden ${
+                  className={`lg:col-span-5 ${
                     item.reverse ? 'lg:order-2' : ''
                   }`}
                 >

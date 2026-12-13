@@ -77,7 +77,7 @@ export function Hero({ ready, onNavigate }: { ready: boolean; onNavigate: (href:
 
           {/* Right Column: Editorial Frame + Overlapping Note */}
           <div className="lg:col-span-5 relative">
-            <div className="border border-hairlineLight bg-obsidian overflow-hidden">
+            <div>
               <img
                 src="./images/screens/step-02-dispatch.jpg"
                 alt="SafeIkaw CDRRMO command center dispatchers monitoring city GIS map"
