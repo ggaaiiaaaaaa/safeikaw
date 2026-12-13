@@ -1,5 +1,5 @@
 import { ArrowUpRight } from 'lucide-react';
-import { LIVE_COMMAND_URL, LIVE_CITIZEN_URL } from '../config';
+import { LIVE_COMMAND_URL } from '../config';
 
 const OFFER_CARDS = [
   {
@@ -158,15 +158,6 @@ export function PlatformMatrix() {
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-obsidian px-7 py-4 font-mono text-xs font-semibold uppercase tracking-widest text-paper hover:bg-signal transition-colors"
             >
               <span>Launch Prototype</span>
-              <ArrowUpRight className="h-4 w-4" />
-            </a>
-            <a
-              href={LIVE_CITIZEN_URL || '#contact'}
-              target={LIVE_CITIZEN_URL ? '_blank' : undefined}
-              rel={LIVE_CITIZEN_URL ? 'noreferrer' : undefined}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 border border-obsidian px-7 py-4 font-mono text-xs font-semibold uppercase tracking-widest text-obsidian hover:bg-obsidian hover:text-paper transition-colors"
-            >
-              <span>Open Resident PWA</span>
               <ArrowUpRight className="h-4 w-4" />
             </a>
           </div>

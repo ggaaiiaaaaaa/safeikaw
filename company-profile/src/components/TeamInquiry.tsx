@@ -66,34 +66,7 @@ export function TeamInquiry() {
 
   return (
     <>
-      {/* 07 / OUR OUTLOOK (Full-Width Signal Accent Banner) */}
-      <section className="bg-signal text-paper border-b border-hairline">
-        <div className="mx-auto max-w-[1440px] px-4 md:px-8 py-14 md:py-20">
-          <div className="max-w-2xl space-y-4 reveal-item">
-            <div className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-paper/80">
-              07 / OUR OUTLOOK
-            </div>
-            <h2 className="font-display text-3xl md:text-5xl font-extrabold leading-tight tracking-tight">
-              A safer, more resilient future for LGUs.
-            </h2>
-            <p className="text-base leading-relaxed text-paper/90">
-              Start with a focused 2–3 flood-prone barangay pilot before citywide rollout.
-              Free mobile access for residents; ₱10,000/month SaaS per LGU.
-            </p>
-            <div className="pt-2">
-              <a
-                href="#contact"
-                className="inline-flex items-center gap-2 bg-obsidian px-6 py-3.5 font-mono text-xs font-semibold uppercase tracking-widest text-paper hover:bg-paper hover:text-obsidian transition-colors"
-              >
-                <span>Schedule a pilot demo</span>
-                <ArrowUpRight className="h-4 w-4" />
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 08 / CONTACT */}
+      {/* 07 / CONTACT */}
       <section id="contact" className="bg-paper text-obsidian">
         <div className="mx-auto max-w-[1440px] px-4 md:px-8 py-16 md:py-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
