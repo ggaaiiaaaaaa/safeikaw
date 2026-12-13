@@ -60,7 +60,7 @@ export function OriginSection() {
               <p className="text-base leading-relaxed text-neutral-700 max-w-2xl">
                 Developed at Western Mindanao State University and piloted with Zamboanga City
                 DRRM stakeholders, SafeIkaw connects residents, barangay response teams, city
-                dispatchers, and partner agencies (PNP, BFP, Coast Guard) in one real-time loop.
+                dispatchers, and partner response units in one real-time loop.
               </p>
               <div>
                 <a

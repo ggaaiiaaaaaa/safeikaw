@@ -20,7 +20,7 @@ const OFFER_CARDS = [
     num: '03',
     tag: 'CITY & AGENCIES',
     title: 'CDRRMO Command & Referrals',
-    body: 'Citywide GIS map, fleet readiness, river gauging telemetry, and direct referral portal for PNP, BFP, Coast Guard, and Red Cross.',
+    body: 'Citywide GIS map, fleet readiness, river gauging telemetry, and unified multi-unit coordination across barangays.',
     tint: 'bg-paperAlt',
   },
 ];
@@ -45,7 +45,7 @@ const STEPS = [
   {
     step: 'STEP 03',
     title: 'Coordinate & Track Resolution',
-    body: 'Responders update En Route, On Scene, and Resolved status while External Agency Liaisons (PNP/BFP) handle referrals—keeping citizens informed at every step.',
+    body: 'Responders update En Route, On Scene, and Resolved status while External Agency Liaisons coordinate referrals—keeping citizens informed at every step.',
     image: './images/screens/step-03-resolve.jpg',
     alt: 'Philippine emergency responders coordinating with tablet and radio',
     reverse: false,
