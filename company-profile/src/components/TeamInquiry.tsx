@@ -26,6 +26,14 @@ export function TeamInquiry() {
     }
   };
 
+  const selectPilotScope = (scope: string, note: string) => {
+    setForm((prev) => ({
+      ...prev,
+      inquiryType: scope,
+      message: note,
+    }));
+  };
+
   const buildMailtoHref = () => {
     const subject = encodeURIComponent(
       `[SafeIkaw ${form.inquiryType}] ${form.organization} — ${form.name}`
@@ -175,6 +183,40 @@ export function TeamInquiry() {
                       {error}
                     </div>
                   )}
+
+                  <div className="space-y-1.5">
+                    <span className="block font-mono text-[10px] uppercase tracking-widest text-neutral-500">
+                      QUICK PILOT SCOPE
+                    </span>
+                    <div className="flex flex-wrap gap-2">
+                      {[
+                        {
+                          label: '2–3 Barangays',
+                          type: '2–3 Barangay Pilot',
+                          note: 'Interested in piloting SafeIkaw across 2–3 flood-prone barangays.',
+                        },
+                        {
+                          label: 'CDRRMO Demo',
+                          type: 'CDRRMO System Demo',
+                          note: 'Would like to schedule a live walkthrough of the CDRRMO Command Console.',
+                        },
+                        {
+                          label: 'Citywide LGU',
+                          type: '2–3 Barangay Pilot',
+                          note: 'Interested in full LGU SaaS deployment (₱10,000/month).',
+                        },
+                      ].map((chip) => (
+                        <button
+                          key={chip.label}
+                          type="button"
+                          onClick={() => selectPilotScope(chip.type, chip.note)}
+                          className="border border-hairlineLight bg-paper px-3 py-1.5 font-mono text-[11px] text-obsidian hover:border-signal hover:text-signal transition-colors"
+                        >
+                          + {chip.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>

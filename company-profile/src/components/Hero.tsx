@@ -1,10 +1,54 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ArrowUpRight } from 'lucide-react';
 import { LIVE_COMMAND_URL } from '../config';
 
+type PreviewRole = 'resident' | 'barangay' | 'city';
+
+const ROLE_PREVIEWS: Record<
+  PreviewRole,
+  { label: string; tag: string; status: string; detail: string }
+> = {
+  resident: {
+    label: 'Resident PWA',
+    tag: '1-TAP SOS + SMS',
+    status: 'GPS LOCKED: 6.9398° N, 122.0775° E',
+    detail: 'Zero-install mobile reporting with offline queue and SMS fallback.',
+  },
+  barangay: {
+    label: 'Barangay CAD',
+    tag: 'LOCAL TRIAGE',
+    status: 'TUMAGA BDRRMC: 2 VERIFIED REPORTS',
+    detail: 'Verify neighborhood reports and dispatch local barangay responders.',
+  },
+  city: {
+    label: 'City CDRRMO',
+    tag: 'CITYWIDE DISPATCH',
+    status: 'SAR-1 SWIFTWATER: DISPATCHED',
+    detail: 'Coordinate SAR assets, shelters, and river telemetry across barangays.',
+  },
+};
+
 export function Hero({ ready, onNavigate }: { ready: boolean; onNavigate: (href: string) => void }) {
   const heroRef = useRef<HTMLElement>(null);
+  const [role, setRole] = useState<PreviewRole>('city');
+  const [clock, setClock] = useState('');
+
+  useEffect(() => {
+    const update = () => {
+      setClock(
+        new Date().toLocaleTimeString('en-PH', {
+          hour12: false,
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+        })
+      );
+    };
+    update();
+    const id = setInterval(update, 1000);
+    return () => clearInterval(id);
+  }, []);
 
   useEffect(() => {
     if (!ready || !heroRef.current) return;
@@ -24,14 +68,21 @@ export function Hero({ ready, onNavigate }: { ready: boolean; onNavigate: (href:
     return () => ctx.revert();
   }, [ready]);
 
+  const activePreview = ROLE_PREVIEWS[role];
+
   return (
     <section ref={heroRef} className="bg-paper text-obsidian border-b border-hairlineLight">
       <div className="mx-auto max-w-[1440px] px-4 md:px-8 py-14 md:py-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left Column */}
           <div className="lg:col-span-7">
-            <div className="hero-stagger font-mono text-xs font-semibold uppercase tracking-[0.2em] text-signal">
-              DISASTER RESPONSE, COMMUNITY, AND COORDINATION
+            <div className="hero-stagger flex flex-wrap items-center gap-3">
+              <span className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-signal">
+                DISASTER RESPONSE, COMMUNITY, AND COORDINATION
+              </span>
+              <span className="border border-hairlineLight bg-paperAlt px-2.5 py-1 font-mono text-[10px] uppercase tracking-widest text-neutral-600">
+                {clock || '--:--:--'} PHT
+              </span>
             </div>
 
             <h1 className="hero-stagger mt-5 font-display text-4xl sm:text-5xl xl:text-[4rem] font-extrabold leading-[1.02] tracking-tight text-obsidian">
@@ -75,8 +126,8 @@ export function Hero({ ready, onNavigate }: { ready: boolean; onNavigate: (href:
             </p>
           </div>
 
-          {/* Right Column: Editorial Frame + Overlapping Note */}
-          <div className="lg:col-span-5 relative">
+          {/* Right Column: Visual + Interactive Role Telemetry Switcher */}
+          <div className="lg:col-span-5 space-y-3">
             <div>
               <img
                 src="./images/screens/step-02-dispatch.jpg"
@@ -85,19 +136,35 @@ export function Hero({ ready, onNavigate }: { ready: boolean; onNavigate: (href:
               />
             </div>
 
-            {/* Overlapping Note Card */}
-            <div className="mt-4 sm:mt-0 sm:absolute sm:-bottom-5 sm:-left-5 border border-hairlineLight bg-paperAlt px-4 py-3 shadow-sm max-w-xs">
-              <div className="font-mono text-[10px] uppercase tracking-widest text-signal font-semibold">
-                LOCAL ROOTS
+            <div className="border border-hairlineLight bg-paperAlt p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-signal">
+                  LIVE LOOP PREVIEW // {activePreview.tag}
+                </span>
+                <div className="flex border border-hairlineLight bg-paper">
+                  {(Object.keys(ROLE_PREVIEWS) as PreviewRole[]).map((key, idx) => (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setRole(key)}
+                      className={`px-2.5 py-1 font-mono text-[10px] uppercase transition-colors ${
+                        idx > 0 ? 'border-l border-hairlineLight' : ''
+                      } ${
+                        role === key
+                          ? 'bg-obsidian text-paper font-semibold'
+                          : 'text-neutral-600 hover:text-obsidian'
+                      }`}
+                    >
+                      {ROLE_PREVIEWS[key].label}
+                    </button>
+                  ))}
+                </div>
               </div>
-              <div className="text-xs font-medium text-obsidian mt-0.5">
-                Built for Zamboanga&apos;s flood-prone barangays and responders.
+              <div className="font-mono text-xs font-semibold text-verified">
+                ● {activePreview.status}
               </div>
+              <p className="text-xs text-neutral-700">{activePreview.detail}</p>
             </div>
-
-            <p className="mt-4 sm:mt-8 text-right font-display text-xs italic text-neutral-600">
-              Every minute matters when communities coordinate together.
-            </p>
           </div>
         </div>
       </div>

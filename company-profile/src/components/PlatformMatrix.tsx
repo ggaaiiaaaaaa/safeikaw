@@ -1,4 +1,5 @@
-import { ArrowUpRight } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowUpRight, RotateCcw } from 'lucide-react';
 import { LIVE_COMMAND_URL } from '../config';
 
 const OFFER_CARDS = [
@@ -52,7 +53,58 @@ const STEPS = [
   },
 ];
 
+type SimStage = 'idle' | 'unverified' | 'verified' | 'dispatched' | 'resolved';
+type AlertTier = 'RED' | 'ORANGE' | 'YELLOW';
+
+const ALERT_COPY: Record<AlertTier, string> = {
+  RED: 'CRITICAL: Tumaga River exceeded 4.2m. Mandatory evacuation for low-lying zones.',
+  ORANGE: 'HIGH WATCH: Heavy rainfall detected. Pre-position barangay rescue boats.',
+  YELLOW: 'ADVISORY: Weather disturbance monitored. Keep emergency grab bags ready.',
+};
+
+const SIM_META: Record<SimStage, { badge: string; text: string; nextLabel?: string }> = {
+  idle: {
+    badge: 'STANDBY',
+    text: 'Click "1. Send Test SOS" to simulate a live citizen distress signal.',
+    nextLabel: '1. Send Test SOS',
+  },
+  unverified: {
+    badge: 'UNVERIFIED // SOS-2026-084',
+    text: 'GPS locked (6.9398° N, 122.0775° E — Tumaga). Waiting for dispatcher verification.',
+    nextLabel: '2. Verify Report',
+  },
+  verified: {
+    badge: 'VERIFIED // PRIORITY HIGH',
+    text: 'Photo & barangay confirmed by Tumaga BDRRMC. Ready for SAR unit assignment.',
+    nextLabel: '3. Dispatch SAR-1',
+  },
+  dispatched: {
+    badge: 'DISPATCHED // SAR-1 EN ROUTE',
+    text: 'SAR Team Alpha (Swiftwater) assigned and en route. Resident tracker updated live.',
+    nextLabel: '4. Mark Resolved',
+  },
+  resolved: {
+    badge: 'RESOLVED // AUDIT ARCHIVED',
+    text: 'Rescue completed and shelter occupancy synced. Full timestamped log saved.',
+  },
+};
+
 export function PlatformMatrix() {
+  const [simStage, setSimStage] = useState<SimStage>('idle');
+  const [alertTier, setAlertTier] = useState<AlertTier>('RED');
+
+  const advanceSim = () => {
+    setSimStage((prev) => {
+      if (prev === 'idle') return 'unverified';
+      if (prev === 'unverified') return 'verified';
+      if (prev === 'verified') return 'dispatched';
+      if (prev === 'dispatched') return 'resolved';
+      return 'idle';
+    });
+  };
+
+  const sim = SIM_META[simStage];
+
   return (
     <section id="platform" className="bg-paper text-obsidian border-b border-hairlineLight">
       <div className="mx-auto max-w-[1440px] px-4 md:px-8 py-16 md:py-24 space-y-16 md:space-y-24">
@@ -76,7 +128,7 @@ export function PlatformMatrix() {
           {OFFER_CARDS.map((card) => (
             <div
               key={card.num}
-              className={`${card.tint} border border-hairlineLight p-7 space-y-3`}
+              className={`${card.tint} border border-hairlineLight p-7 space-y-3 hover:border-obsidian transition-colors`}
             >
               <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-widest text-neutral-500">
                 <span className="text-signal font-bold">{card.num}</span>
@@ -86,6 +138,71 @@ export function PlatformMatrix() {
               <p className="text-sm leading-relaxed text-neutral-700">{card.body}</p>
             </div>
           ))}
+        </div>
+
+        {/* Interactive Dispatch & Alert Simulator */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 border border-hairlineLight bg-paperAlt p-6 md:p-8 reveal-item">
+          <div className="lg:col-span-7 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-mono text-[11px] font-bold uppercase tracking-widest text-signal">
+                INTERACTIVE DISPATCH SIMULATOR
+              </span>
+              <span className="font-mono text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 border border-hairlineLight bg-paper text-obsidian">
+                {sim.badge}
+              </span>
+            </div>
+            <p className="text-sm text-neutral-700">{sim.text}</p>
+            <div className="flex flex-wrap items-center gap-3">
+              {sim.nextLabel && (
+                <button
+                  type="button"
+                  onClick={advanceSim}
+                  className="bg-signal px-5 py-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-paper hover:bg-obsidian transition-colors"
+                >
+                  {sim.nextLabel}
+                </button>
+              )}
+              {simStage !== 'idle' && (
+                <button
+                  type="button"
+                  onClick={() => setSimStage('idle')}
+                  className="inline-flex items-center gap-1.5 border border-hairlineLight bg-paper px-4 py-2.5 font-mono text-xs uppercase tracking-wider text-obsidian hover:bg-obsidian hover:text-paper transition-colors"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  <span>Reset</span>
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-hairlineLight pt-4 lg:pt-0 lg:pl-6 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-neutral-500">
+                ALERT BROADCAST PREVIEW
+              </span>
+              <div className="flex border border-hairlineLight bg-paper">
+                {(['RED', 'ORANGE', 'YELLOW'] as AlertTier[]).map((tier, idx) => (
+                  <button
+                    key={tier}
+                    type="button"
+                    onClick={() => setAlertTier(tier)}
+                    className={`px-2.5 py-1 font-mono text-[10px] font-bold uppercase ${
+                      idx > 0 ? 'border-l border-hairlineLight' : ''
+                    } ${
+                      alertTier === tier
+                        ? 'bg-signal text-paper'
+                        : 'text-neutral-600 hover:text-obsidian'
+                    }`}
+                  >
+                    {tier}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="border border-hairlineLight bg-paper p-3.5 font-mono text-xs text-obsidian leading-relaxed">
+              {ALERT_COPY[alertTier]}
+            </div>
+          </div>
         </div>
 
         {/* Part C: HOW IT WORKS — THE 3-STEP FLOW */}
@@ -133,7 +250,7 @@ export function PlatformMatrix() {
           </div>
         </div>
 
-        {/* Part D: Dual CTA Row */}
+        {/* Part D: Primary CTA Row */}
         <div className="text-center space-y-4 pt-4 reveal-item">
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <a

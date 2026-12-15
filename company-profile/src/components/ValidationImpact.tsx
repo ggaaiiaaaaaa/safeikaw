@@ -1,19 +1,36 @@
+import { useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 
-const ROOTS_POINTS = [
-  {
-    num: '01',
-    text: 'Everyday emergencies, floods displacing 1,200+ families, and urban fires in Zamboanga City.',
-  },
-  {
-    num: '02',
-    text: 'Barangay-level integration that differentiates SafeIkaw from verbal 911 calls and standalone apps.',
-  },
-  {
-    num: '03',
-    text: 'A scalable LGU SaaS model starting with 2–3 barangay pilots across Mindanao and the Philippines.',
-  },
-];
+const ROOTS_MODES = {
+  safeikaw: [
+    {
+      num: '01',
+      text: 'GPS-tagged incident reports with on-site photos replace verbal location guesswork.',
+    },
+    {
+      num: '02',
+      text: 'Barangay-level integration connects local BDRRMCs directly with CDRRMO dispatch.',
+    },
+    {
+      num: '03',
+      text: 'Scalable LGU SaaS model starting with 2–3 barangay pilots across Mindanao.',
+    },
+  ],
+  legacy: [
+    {
+      num: '01',
+      text: 'Verbal 911 calls and text messages require repeated location clarification under stress.',
+    },
+    {
+      num: '02',
+      text: 'Social media disaster posts often contain incomplete or unverified details.',
+    },
+    {
+      num: '03',
+      text: 'Residents have no live visibility into whether emergency requests were acknowledged.',
+    },
+  ],
+};
 
 const FOUNDERS = [
   {
@@ -37,6 +54,10 @@ const FOUNDERS = [
 ];
 
 export function ValidationImpact() {
+  const [rootsMode, setRootsMode] = useState<'safeikaw' | 'legacy'>('safeikaw');
+  const [activeFounder, setActiveFounder] = useState(0);
+  const points = ROOTS_MODES[rootsMode];
+
   return (
     <>
       {/* 04 / OUR ROOTS AND INDUSTRY (Dark Band) */}
@@ -62,8 +83,34 @@ export function ValidationImpact() {
             </div>
 
             <div className="lg:col-span-7 space-y-6">
-              <div className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-signal">
-                04 / OUR ROOTS AND INDUSTRY
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-signal">
+                  04 / OUR ROOTS AND INDUSTRY
+                </div>
+                <div className="flex border border-hairline bg-charcoal">
+                  <button
+                    type="button"
+                    onClick={() => setRootsMode('safeikaw')}
+                    className={`px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider transition-colors ${
+                      rootsMode === 'safeikaw'
+                        ? 'bg-signal text-paper font-semibold'
+                        : 'text-muted hover:text-ink'
+                    }`}
+                  >
+                    With SafeIkaw
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRootsMode('legacy')}
+                    className={`border-l border-hairline px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider transition-colors ${
+                      rootsMode === 'legacy'
+                        ? 'bg-paper text-obsidian font-semibold'
+                        : 'text-muted hover:text-ink'
+                    }`}
+                  >
+                    Legacy Gaps
+                  </button>
+                </div>
               </div>
               <h2 className="font-display text-3xl md:text-5xl font-extrabold leading-tight tracking-tight">
                 Rooted in Zamboanga. Rethinking emergency response.
@@ -75,7 +122,7 @@ export function ValidationImpact() {
               </p>
 
               <div className="divide-y divide-hairline border-y border-hairline">
-                {ROOTS_POINTS.map((pt) => (
+                {points.map((pt) => (
                   <div key={pt.num} className="py-4 flex items-start gap-4">
                     <span className="font-mono text-xs font-bold text-signal pt-0.5">
                       {pt.num}
@@ -116,31 +163,40 @@ export function ValidationImpact() {
           </div>
 
           <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6 reveal-item">
-            {FOUNDERS.map((person) => (
-              <div
-                key={person.name}
-                className="border border-hairlineLight bg-paperAlt p-6 flex flex-col justify-between gap-5"
-              >
-                <div className="space-y-4">
-                  <div className="aspect-[4/3] w-full overflow-hidden border border-hairlineLight bg-paper">
-                    <img
-                      src={person.photo}
-                      alt={person.name}
-                      className="h-full w-full object-cover object-top"
-                    />
-                  </div>
-                  <div>
-                    <h3 className="font-display text-xl font-bold text-obsidian">
-                      {person.name}
-                    </h3>
-                    <div className="mt-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-signal">
-                      {person.role}
+            {FOUNDERS.map((person, idx) => {
+              const isSelected = activeFounder === idx;
+              return (
+                <button
+                  key={person.name}
+                  type="button"
+                  onClick={() => setActiveFounder(idx)}
+                  className={`text-left border p-6 flex flex-col justify-between gap-5 transition-colors ${
+                    isSelected
+                      ? 'border-signal bg-paper shadow-sm'
+                      : 'border-hairlineLight bg-paperAlt hover:border-obsidian'
+                  }`}
+                >
+                  <div className="space-y-4 w-full">
+                    <div className="aspect-[4/3] w-full overflow-hidden border border-hairlineLight bg-paper">
+                      <img
+                        src={person.photo}
+                        alt={person.name}
+                        className="h-full w-full object-cover object-top"
+                      />
                     </div>
+                    <div>
+                      <h3 className="font-display text-xl font-bold text-obsidian">
+                        {person.name}
+                      </h3>
+                      <div className="mt-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-signal">
+                        {person.role}
+                      </div>
+                    </div>
+                    <p className="text-sm leading-relaxed text-neutral-700">{person.bio}</p>
                   </div>
-                  <p className="text-sm leading-relaxed text-neutral-700">{person.bio}</p>
-                </div>
-              </div>
-            ))}
+                </button>
+              );
+            })}
           </div>
         </div>
       </section>
