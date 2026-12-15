@@ -85,7 +85,7 @@ export function ValidationImpact() {
             <div className="lg:col-span-7 space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-signal">
-                  04 / OUR ROOTS AND INDUSTRY
+                  05 / OUR ROOTS AND INDUSTRY
                 </div>
                 <div className="flex border border-hairline bg-charcoal">
                   <button
@@ -151,7 +151,7 @@ export function ValidationImpact() {
         <div className="mx-auto max-w-[1440px] px-4 md:px-8 py-16 md:py-24">
           <div className="max-w-2xl reveal-item">
             <div className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-signal">
-              05 / ABOUT US
+              06 / ABOUT US
             </div>
             <h2 className="mt-3 font-display text-3xl md:text-5xl font-extrabold tracking-tight">
               Three founders. A shared mission.
@@ -206,7 +206,7 @@ export function ValidationImpact() {
         <div className="mx-auto max-w-[1440px] px-4 md:px-8 py-16 md:py-24 space-y-12">
           <div className="max-w-2xl reveal-item">
             <div className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-signal">
-              06 / WHAT MOVES US
+              07 / WHAT MOVES US
             </div>
             <h2 className="mt-3 font-display text-3xl md:text-5xl font-extrabold tracking-tight">
               A clear vision. A safer, more resilient community.

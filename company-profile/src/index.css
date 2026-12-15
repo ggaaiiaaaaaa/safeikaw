@@ -41,8 +41,21 @@ html.lenis body {
   background-size: 64px 64px;
 }
 
-.btn-sharp {
-  position: relative;
-  overflow: hidden;
-  transition: color 0.22s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+@keyframes safeikaw-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: safeikaw-marquee 26s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
 }

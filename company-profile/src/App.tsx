@@ -6,6 +6,7 @@ import { Preloader } from './components/Preloader';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { OriginSection } from './components/OriginSection';
+import { MapScrollySection } from './components/MapScrollySection';
 import { PlatformMatrix } from './components/PlatformMatrix';
 import { ValidationImpact } from './components/ValidationImpact';
 import { TeamInquiry } from './components/TeamInquiry';
@@ -88,6 +89,7 @@ export function App() {
       <main>
         <Hero ready={ready} onNavigate={handleNavigate} />
         <OriginSection />
+        <MapScrollySection />
         <PlatformMatrix />
         <ValidationImpact />
         <TeamInquiry />

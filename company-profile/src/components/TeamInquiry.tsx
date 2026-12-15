@@ -82,7 +82,7 @@ export function TeamInquiry() {
             <div className="lg:col-span-5 space-y-6 reveal-item">
               <div>
                 <div className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-signal">
-                  07 / CONTACT
+                  08 / CONTACT
                 </div>
                 <h2 className="mt-3 font-display text-4xl md:text-5xl font-extrabold tracking-tight">
                   Let&apos;s talk.
